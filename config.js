@@ -3,7 +3,7 @@
 window.SITE = {
   // Полные ссылки, например "https://t.me/имя", "https://wa.me/373XXXXXXXX", "https://instagram.com/имя"
   telegram: "https://t.me/iraspacecadet",
-  whatsapp: "",
+  whatsapp: "https://wa.me/37367280768",
   instagram: "",
 
   // Адрес, который принимает заявки методом POST в формате JSON и отвечает кодом 2xx.

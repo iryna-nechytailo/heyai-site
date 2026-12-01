@@ -283,14 +283,16 @@
     ];
     if (value('tasks')) lines.push(`Больше всего времени отнимают: ${value('tasks')}`);
     const message = lines.join('\n');
-    const url = `${site.telegram}?text=${encodeURIComponent(message)}`;
-
-    const link = document.createElement('a');
-    link.className = 'link';
-    link.href = url;
-    link.target = '_blank';
-    link.rel = 'noopener';
-    link.textContent = 'Открыть Telegram';
+    const chatUrl = (base) => `${base}?text=${encodeURIComponent(message)}`;
+    const chatLink = (base, label) => {
+      const link = document.createElement('a');
+      link.className = 'link';
+      link.href = chatUrl(base);
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = label;
+      return link;
+    };
 
     const copy = document.createElement('button');
     copy.className = 'link form__copy';
@@ -299,18 +301,21 @@
     copy.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(message);
-        showToast('Заявка скопирована. Вставьте её в чат в Telegram.');
+        showToast('Заявка скопирована. Вставьте её в чат с нами.');
       } catch {
-        showToast('Не получилось скопировать. Откройте Telegram и напишите нам своими словами.');
+        showToast('Не получилось скопировать. Откройте чат и напишите нам своими словами.');
       }
     });
 
     const actions = document.createElement('span');
     actions.className = 'form__actions';
-    actions.append(link, copy);
+    actions.append(chatLink(site.telegram, 'Открыть Telegram'));
+    if (site.whatsapp) actions.append(chatLink(site.whatsapp, 'Открыть WhatsApp'));
+    actions.append(copy);
 
-    window.open(url, '_blank', 'noopener');
-    showStatus('Остался один шаг: отправьте готовое сообщение в Telegram. Мы ответим и подтвердим запись. Если чат не открылся или сообщение пустое:', actions);
+    window.open(chatUrl(site.telegram), '_blank', 'noopener');
+    const other = site.whatsapp ? 'Если чат не открылся или вам удобнее WhatsApp:' : 'Если чат не открылся или сообщение пустое:';
+    showStatus(`Остался один шаг: отправьте готовое сообщение. Мы ответим и подтвердим запись. ${other}`, actions);
   }
 
   required.forEach((field) => {
@@ -341,7 +346,7 @@
       form.reset();
       showStatus('Заявка отправлена. Мы напишем вам, чтобы подтвердить запись.');
     } catch {
-      showStatus('Заявка не отправилась. Проверьте интернет и попробуйте ещё раз или напишите нам в Telegram.');
+      showStatus('Заявка не отправилась. Проверьте интернет и попробуйте ещё раз или напишите нам в Telegram или WhatsApp.');
     } finally {
       submit.disabled = false;
       submit.textContent = submitLabel;
