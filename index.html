@@ -3,269 +3,342 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23387478'/><text x='16' y='23' font-family='Georgia,serif' font-size='21' text-anchor='middle' fill='%23FBFAF6'>h</text></svg>">
-<meta property="og:title" content="heyai.run">
-<meta property="og:description" content="Школа о практическом использовании ИИ в жизни и бизнесе.">
-<title>heyai.run</title>
-<meta name="description" content="heyai.run — школа о практическом использовании ИИ в жизни и бизнесе. Сайт в работе.">
+<title>Живая встреча про ИИ, 5 декабря, Кишинёв | heyai.run</title>
+<meta name="description" content="Офлайн-встреча по AI-грамотности в Кишинёве. 5 декабря в 10:30, iHub, 450 лей.">
+<meta property="og:title" content="Живая встреча про ИИ, 5 декабря, Кишинёв">
+<meta property="og:description" content="За одно утро разберём реальные задачи и соберём первый рабочий результат на вашем ноутбуке.">
+<meta name="theme-color" content="#F1EFEF">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23AF39FD' d='M12 2 L19 5 L22 12 L19 19 L12 22 L5 19 L2 12 L5 5 Z'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500&display=swap">
-<style>
-  body { margin: 0; }
-  /* Layout: one screen, three columns. Adam's arm enters from the left edge, God's arm from the right,
-     both centered on the text column (headline, lead, founders). On phones the arms meet in a row above the text. */
-  :root {
-    --paper: #FBFAF6;
-    --glow: #FFFFFF;
-    --ink: #2B2B29;
-    --ink-soft: rgba(43, 43, 41, .68);
-    --line: rgba(43, 43, 41, .18);
-    --accent: #387478;
-    --accent-ink: #FBFAF6;
-    --accent-hover: #2F6366;
-    --grain-opacity: .06;
-
-    --font-sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
-    --font-mark: "Source Serif 4", Georgia, serif;
-
-    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-    --column: 640px;
-    --reach: 56px; /* how far the fingertips enter the text column */
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --paper: #1B1C1A;
-      --glow: #262724;
-      --ink: #EDEBE4;
-      --ink-soft: rgba(237, 235, 228, .70);
-      --line: rgba(237, 235, 228, .22);
-      --accent: #7FAFA9;
-      --accent-ink: #142221;
-      --accent-hover: #93BEB8;
-      --grain-opacity: .05;
-      color-scheme: dark;
-    }
-  }
-  :root[data-theme="dark"] {
-    --paper: #1B1C1A;
-    --glow: #262724;
-    --ink: #EDEBE4;
-    --ink-soft: rgba(237, 235, 228, .70);
-    --line: rgba(237, 235, 228, .22);
-    --accent: #7FAFA9;
-    --accent-ink: #142221;
-    --accent-hover: #93BEB8;
-    --grain-opacity: .05;
-    color-scheme: dark;
-  }
-
-  * { box-sizing: border-box; }
-  html, body { height: 100%; }
-  body {
-    background:
-      radial-gradient(55% 45% at 50% 46%, var(--glow) 0%, transparent 100%),
-      var(--paper);
-    color: var(--ink);
-    font-family: var(--font-sans);
-    font-size: 16px;
-    line-height: 1.55;
-    -webkit-font-smoothing: antialiased;
-  }
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 50;
-    opacity: var(--grain-opacity);
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  }
-
-  .stage {
-    min-height: 100%;
-    display: grid;
-    grid-template-rows: auto 1fr;
-    overflow-x: clip;
-  }
-
-  .top {
-    display: flex;
-    justify-content: center;
-    padding-block: clamp(28px, 5vh, 48px) 0;
-    padding-left: max(16px, env(safe-area-inset-left, 0px));
-    padding-right: max(16px, env(safe-area-inset-right, 0px));
-  }
-  .mark {
-    font-family: var(--font-mark);
-    font-weight: 500;
-    font-size: 26px;
-    letter-spacing: -0.01em;
-    color: var(--ink);
-    text-decoration: none;
-  }
-  .mark span { color: var(--accent); }
-
-  .scene {
-    display: grid;
-    grid-template-columns: 1fr minmax(0, var(--column)) 1fr;
-    align-items: center;
-    padding-block: clamp(32px, 6vh, 72px) clamp(40px, 8vh, 96px);
-  }
-
-  /* Arms */
-  .hand {
-    display: block;
-    height: auto;
-    max-width: none;
-    width: min(calc(100% + var(--reach)), 460px);
-    position: relative;
-    z-index: 0;
-    pointer-events: none;
-    user-select: none;
-    filter: drop-shadow(0 18px 24px rgba(43, 43, 41, .10));
-  }
-  .hand-left {
-    justify-self: start;
-    margin-right: calc(-1 * var(--reach));
-    animation: reach-left 1400ms var(--ease-out) both;
-  }
-  .hand-right {
-    justify-self: end;
-    margin-left: calc(-1 * var(--reach));
-    animation: reach-right 1400ms var(--ease-out) both;
-  }
-  @keyframes reach-left { from { transform: translateX(-40px); } to { transform: none; } }
-  @keyframes reach-right { from { transform: translateX(40px); } to { transform: none; } }
-
-  /* Text column */
-  .copy {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    justify-items: center;
-    text-align: center;
-    gap: 24px;
-    padding-left: max(16px, env(safe-area-inset-left, 0px));
-    padding-right: max(16px, env(safe-area-inset-right, 0px));
-  }
-  h1 {
-    margin: 0;
-    max-width: 14ch;
-    font-weight: 500;
-    font-size: clamp(36px, 5vw, 64px);
-    line-height: 1.06;
-    letter-spacing: -0.025em;
-    text-wrap: balance;
-  }
-  h1 em { font-style: normal; color: var(--accent); }
-  .lead {
-    margin: 0;
-    max-width: 38ch;
-    font-size: clamp(18px, 1.9vw, 23px);
-    line-height: 1.5;
-    color: var(--ink);
-    text-wrap: pretty;
-  }
-  .sr-only {
-    position: absolute;
-    width: 1px; height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-
-  /* Founders: two buttons of equal width, role and years under each */
-  .founders {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-    width: 100%;
-    max-width: 460px;
-    margin-top: 12px;
-  }
-  .founder { display: grid; gap: 10px; justify-items: stretch; min-width: 0; }
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    min-height: 52px;
-    padding: 12px 20px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    color: var(--ink);
-    text-decoration: none;
-    font-weight: 500;
-    font-size: 16px;
-    transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 160ms var(--ease-out);
-  }
-  .btn svg { width: 18px; height: 18px; flex: none; }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-  .btn:active { transform: scale(0.97); }
-  @media (hover: hover) and (pointer: fine) {
-    .btn:hover { border-color: var(--ink-soft); }
-    .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-  }
-  .meta { font-size: 13px; line-height: 1.4; color: var(--ink-soft); }
-
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 999px; }
-
-  /* Phones and narrow tablets: arms meet in a row above the text */
-  @media (max-width: 899px) {
-    .scene {
-      grid-template-columns: 1fr 1fr;
-      grid-template-areas: "hl hr" "copy copy";
-      row-gap: clamp(28px, 6vw, 48px);
-      padding-block: 24px 48px;
-    }
-    .hand-left { grid-area: hl; width: 47vw; margin-right: 0; }
-    .hand-right { grid-area: hr; width: 44vw; margin-left: 0; }
-    .copy { grid-area: copy; }
-  }
-  @media (max-width: 420px) {
-    .founders { grid-template-columns: 1fr; max-width: 300px; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .hand-left, .hand-right { animation: none; }
-    .btn { transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease; }
-  }
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500&family=Onest:wght@400;500;600;700&display=swap">
+<!-- Число после ?v= увеличиваем при каждой правке, чтобы браузер не показывал старую версию -->
+<link rel="stylesheet" href="styles.css?v=5">
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<div class="stage">
-  <header class="top">
-    <a class="mark" href="#">heyai<span>.run</span></a>
-  </header>
+<a class="skip" href="#main">Перейти к содержанию</a>
 
-  <main class="scene">
-    <img class="hand hand-left" src="assets/hand-adam.png" width="340" height="170" alt="Рука Адама с фрески Микеланджело «Сотворение Адама»">
+<!-- Три фигуры из логотипа: бизнес, работа, жизнь -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="shape-business" viewBox="2 2 20 20"><path d="M12 2 L19 5 L22 12 L19 19 L12 22 L5 19 L2 12 L5 5 Z"/></symbol>
+  <symbol id="shape-work" viewBox="3 3 18 18"><path d="M3 3 H21 V21 H3 Z"/></symbol>
+  <symbol id="shape-life" viewBox="4 3 16 18"><path d="M4 3 L20 11 L20 13 L4 21 Z"/></symbol>
+  <symbol id="icon-out" viewBox="0 0 16 16"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-telegram" viewBox="0 0 24 24"><path d="M21 4 3 11l6 2.4L11.5 20l3.2-4.4L19 18.5zM9 13.4 21 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="icon-whatsapp" viewBox="0 0 24 24"><path d="M3.5 20.5 4.8 16A8.5 8.5 0 1 1 8 19.2zM9 8.5c0 3.500 3 6.500 6.500 6.500l.5-1.800-2-1-1 .9a5 5 0 0 1-2.100-2.100l.9-1-1-2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+</svg>
 
-    <div class="copy">
-      <h1 class="sr-only">heyai.run</h1>
-      <p class="lead">heyai.run учит понимать, как устроен искусственный интеллект, и собирать с ним свою систему для жизни и работы.</p>
+<header class="header">
+  <div class="wrap header__row">
+    <a class="logo" href="#top" aria-label="heyai.run, AI School. В начало страницы" data-logo>
+      <span class="wordmark" aria-hidden="true">
+        <img class="wordmark-hey" src="assets/logo/hey.svg" alt="">
+        <img class="wordmark-ai" src="assets/logo/ai.svg" alt="">
+        <svg class="mode-shape" viewBox="0 0 24 24"><path d="M12 2 L19 5 L22 12 L19 19 L12 22 L5 19 L2 12 L5 5 Z" fill="#AF39FD"/></svg>
+        <img class="wordmark-run" src="assets/logo/run.svg" alt="">
+      </span>
+      <span class="sub-label" aria-hidden="true">
+        <span class="school-label">AI School</span>
+        <span class="phrase-window"><span class="phrase" style="color:#AF39FD">for business</span></span>
+      </span>
+    </a>
 
-      <div class="founders">
-        <div class="founder">
-          <a class="btn primary" href="https://www.linkedin.com/in/iryna-nechytailo-spc/" target="_blank" rel="noopener" aria-label="Ирина в LinkedIn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 10.5V16M8 7.6v.1M11.5 16v-5.5M11.5 13c0-1.6 1-2.6 2.3-2.6s2.2.9 2.2 2.6V16" stroke-linecap="round"/></svg>
-            Ирина
-          </a>
-          <span class="meta">Продуктовый дизайнер<br>12 лет опыта</span>
+    <nav class="nav" aria-label="Разделы страницы">
+      <div class="nav__links" id="nav-links">
+        <a href="#audience">Для кого</a>
+        <a href="#program">Программа</a>
+        <a href="#hosts">Кто ведёт</a>
+        <a href="#principles">Принципы</a>
+      </div>
+      <a class="btn btn--small" href="#signup"><span class="nav__cta-full">Записаться на встречу</span><span class="nav__cta-short" aria-hidden="true">Записаться</span></a>
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Меню">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path class="nav__bar nav__bar--a" d="M4 9h16"/><path class="nav__bar nav__bar--b" d="M4 15h16"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- Главный экран -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero__grid">
+      <div class="hero__copy">
+        <p class="hero__sub">AI-грамотность в Кишинёве</p>
+        <h1 id="hero-title"><span>Живая </span><span>встреча </span><span>про ИИ<svg class="h1-shape" viewBox="0 0 24 24" aria-hidden="true" data-follow-mode><path d="M12 2 L19 5 L22 12 L19 19 L12 22 L5 19 L2 12 L5 5 Z" fill="#AF39FD"/></svg></span></h1>
+        <p class="hero__lead">За одно утро разберём реальные задачи, соберём первый рабочий результат на вашем ноутбуке и разберём ваши вопросы про ИИ.</p>
+      </div>
+
+      <aside class="invite" aria-label="Коротко о встрече">
+        <p class="invite__kind">Офлайн-встреча</p>
+        <p class="invite__date">5 декабря</p>
+
+        <div class="toys">
+          <div class="toy toy--play" aria-hidden="true"><svg><use href="#shape-life"/></svg></div>
+          <p class="toy toy--time"><svg aria-hidden="true"><use href="#shape-work"/></svg><span><b>10:30</b> суббота</span></p>
+          <p class="toy toy--price"><svg aria-hidden="true"><use href="#shape-business"/></svg><span><b>450</b> лей</span></p>
         </div>
-        <div class="founder">
-          <a class="btn" href="https://www.linkedin.com/in/draev/" target="_blank" rel="noopener" aria-label="Дмитрий в LinkedIn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 10.5V16M8 7.6v.1M11.5 16v-5.5M11.5 13c0-1.6 1-2.6 2.3-2.6s2.2.9 2.2 2.6V16" stroke-linecap="round"/></svg>
-            Дмитрий
-          </a>
-          <span class="meta">Разработчик<br>15 лет опыта</span>
+
+        <dl class="invite__facts">
+          <div>
+            <dt>Где</dt>
+            <dd><a class="link" href="https://www.google.com/maps/search/?api=1&query=iHUB%20Chisinau%20Strada%2031%20August%201989%2078" target="_blank" rel="noopener">iHub, Кишинёв<svg aria-hidden="true"><use href="#icon-out"/></svg></a><br>ул. 31 августа 1989, 78</dd>
+          </div>
+          <div><dt>С собой</dt><dd>Ноутбук, по желанию блокнот</dd></div>
+        </dl>
+
+        <a class="btn btn--big" href="#signup">Записаться на встречу</a>
+        <div class="invite__contacts">
+          <a class="btn btn--cream" data-contact="telegram" data-label="Telegram"><svg aria-hidden="true"><use href="#icon-telegram"/></svg>Telegram</a>
+          <a class="btn btn--cream" data-contact="whatsapp" data-label="WhatsApp"><svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>WhatsApp</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Для кого: у каждой папки цвет и фигура из логотипа -->
+  <section class="section" id="audience" aria-labelledby="audience-title">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 id="audience-title">Для кого эта&nbsp;встреча</h2>
+        <p>Приёмы одни и те же, а задачи у всех свои. Найдите себя и посмотрите, что пригодится именно вам.</p>
+      </div>
+
+      <div class="folders">
+        <article class="folder folder--business">
+          <div class="folder__body">
+            <span class="folder__tab">Бизнес</span>
+            <h3>Предпринимателям и&nbsp;руководителям</h3>
+            <p>Отчёты, предложения и ответы на отзывы съедают вечера. Вы увидите, как поручить ИИ черновик и что обязательно проверить самим. С клиентами по-прежнему говорите вы.</p>
+            <p class="folder__use"><span>Пригодится</span>Отчёт из таблицы и предложение по вашему прайсу</p>
+          </div>
+        </article>
+
+        <article class="folder folder--work">
+          <div class="folder__body">
+            <span class="folder__tab">Работа</span>
+            <h3>Сотрудникам и&nbsp;специалистам</h3>
+            <p>Если каждый раз начинать с пустого чата, правок бывает больше, чем пользы. Вы научитесь один раз давать ИИ контекст и примеры. Решения и качество остаются за вами.</p>
+            <p class="folder__use"><span>Пригодится</span>Тексты в вашем стиле и проект с вашими файлами</p>
+          </div>
+        </article>
+
+        <article class="folder folder--life">
+          <div class="folder__body">
+            <span class="folder__tab">Жизнь</span>
+            <h3>Тем, кто хочет порядка в&nbsp;личных делах</h3>
+            <p>Планы, заметки и документы разбросаны по разным местам. Рабочие приёмы подходят и здесь: выберите одну тему и начните разбирать её с ИИ прямо на практике.</p>
+            <p class="folder__use"><span>Пригодится</span>Первый личный проект под одну вашу цель</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Программа -->
+  <section class="section" id="program" aria-labelledby="program-title">
+    <div class="wrap">
+      <h2 class="program__title" id="program-title">Что будет на встрече</h2>
+
+      <ol class="program">
+        <li class="card card--hello">
+          <h3><span class="card__n" aria-hidden="true">1</span>Знакомство за&nbsp;кофе</h3>
+          <p>Познакомимся и обсудим, какие задачи отнимают у вас больше всего времени.</p>
+        </li>
+
+        <li class="card card--words">
+          <h3><span class="card__n" aria-hidden="true">2</span>Всё простыми словами</h3>
+          <p class="card__big">Расскажем, что такое <mark>Claude</mark>, <mark>ChatGPT</mark> и&nbsp;<mark>Gemini</mark>, модели, токены и&nbsp;подписки.</p>
+        </li>
+
+        <li class="card card--questions">
+          <h3><span class="card__n" aria-hidden="true">3</span>Ответы на ваши вопросы</h3>
+          <p>Обсудим то, что важно именно для ваших задач.</p>
+        </li>
+
+        <li class="card card--cases">
+          <div class="cases__head">
+            <h3><span class="card__n" aria-hidden="true">4</span>Четыре реальных кейса</h3>
+            <p>Каждый соберём у вас на глазах.</p>
+          </div>
+          <ul class="cases">
+            <li>
+              <h4>Отчёт из таблицы</h4>
+              <dl>
+                <div><dt>Было</dt><dd>Сводить продажи вручную</dd></div>
+                <div><dt>Стало</dt><dd>График, выводы и расчёт, который можно сверить с кассой</dd></div>
+              </dl>
+            </li>
+            <li>
+              <h4>Ответы в вашем стиле</h4>
+              <dl>
+                <div><dt>Было</dt><dd>Каждый раз объяснять всё заново</dd></div>
+                <div><dt>Стало</dt><dd>ИИ опирается на ваш прайс, тон и примеры</dd></div>
+              </dl>
+            </li>
+            <li>
+              <h4>Предложение и договор</h4>
+              <dl>
+                <div><dt>Было</dt><dd>Собирать предложение по кускам и долго вычитывать договор</dd></div>
+                <div><dt>Стало</dt><dd>Черновик по вашим ценам и список вопросов для юриста</dd></div>
+              </dl>
+            </li>
+            <li>
+              <h4>Агент для коротких видео</h4>
+              <dl>
+                <div><dt>Было</dt><dd>Искать удачные моменты в длинной записи</dd></div>
+                <div><dt>Стало</dt><dd>Агент нарезает фрагменты с субтитрами, а вы выбираете</dd></div>
+              </dl>
+            </li>
+          </ul>
+        </li>
+
+        <li class="card card--wide card--safety">
+          <h3><span class="card__n" aria-hidden="true">5</span>Безопасность данных</h3>
+          <p>Как работать с ИИ и беречь данные компании и клиентов.</p>
+        </li>
+
+        <li class="card card--wide card--practice">
+          <h3><span class="card__n" aria-hidden="true">6</span>30 минут практики</h3>
+          <p>Работаете с ИИ над своей реальной задачей на своём ноутбуке.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Кто ведёт -->
+  <section class="section" id="hosts" aria-labelledby="hosts-title">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 id="hosts-title">Кто ведёт</h2>
+        <p>Мы практики: сами строим продукты и рабочие системы. Рассказываем только о том, что проверили на себе.</p>
+      </div>
+
+      <div class="hosts">
+        <article class="host host--purple">
+          <!-- Фото: положите файл assets/people/irina.jpg и впишите путь в config.js -->
+          <div class="host__photo" data-photo="irina" data-alt="Ирина, продуктовый дизайнер"><svg aria-hidden="true"><use href="#shape-business"/></svg><span aria-hidden="true">И</span></div>
+          <div class="host__text">
+            <h3>Ирина</h3>
+            <p class="host__role">Продуктовый дизайнер, 12&nbsp;лет опыта</p>
+            <p class="host__about">Проектирует интерфейсы и дашборды. Помогает превратить запутанную задачу в понятную систему.</p>
+            <a class="link" href="https://www.linkedin.com/in/iryna-nechytailo-spc/" target="_blank" rel="noopener" aria-label="Ирина в LinkedIn">LinkedIn<svg aria-hidden="true"><use href="#icon-out"/></svg></a>
+          </div>
+        </article>
+
+        <article class="host host--blue">
+          <!-- Фото: положите файл assets/people/dmitry.jpg и впишите путь в config.js -->
+          <div class="host__photo" data-photo="dmitry" data-alt="Дмитрий, разработчик"><svg aria-hidden="true"><use href="#shape-business"/></svg><span aria-hidden="true">Д</span></div>
+          <div class="host__text">
+            <h3>Дмитрий</h3>
+            <p class="host__role">Разработчик, 15&nbsp;лет опыта</p>
+            <p class="host__about">Создаёт ИИ-агентов. Объясняет, как они устроены, где ошибаются и как держать их под контролем.</p>
+            <a class="link" href="https://www.linkedin.com/in/draev/" target="_blank" rel="noopener" aria-label="Дмитрий в LinkedIn">LinkedIn<svg aria-hidden="true"><use href="#icon-out"/></svg></a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Три тезиса из манифеста -->
+  <section class="principles" id="principles" aria-labelledby="principles-title">
+    <div class="principles__stage" data-mode="0">
+      <svg class="principles__shape" viewBox="2 2 20 20" aria-hidden="true"><path d="M12 2 L19 5 L22 12 L19 19 L12 22 L5 19 L2 12 L5 5 Z" fill="#AF39FD"/></svg>
+      <div class="wrap">
+        <h2 class="sr-only" id="principles-title">Наши принципы</h2>
+        <div class="principles__list">
+          <article class="principle">
+            <h3>Мы не обещаем магию.</h3>
+            <p>Помогаем понять, как работает ИИ, владеть терминологией и выбирать, кому доверять и за что платить.</p>
+          </article>
+          <article class="principle">
+            <h3>Мы отдаём ИИ только то, что не&nbsp;стоит нам доверия и&nbsp;уважения людей.</h3>
+            <p>Говорим о том, что действительно не может заменить человека и где лучше развивать свои навыки.</p>
+          </article>
+          <article class="principle">
+            <h3>Сэкономленное время принадлежит вам и&nbsp;вашим близким, а&nbsp;не&nbsp;новым задачам.</h3>
+            <p>Показываем, с чем ИИ справляется хорошо и где качественно экономит ваше время.</p>
+          </article>
         </div>
       </div>
     </div>
+  </section>
 
-    <img class="hand hand-right" src="assets/hand-god.png" width="342" height="200" alt="Рука Бога с той же фрески">
-  </main>
-</div>
+  <!-- Запись -->
+  <section class="signup" id="signup" aria-labelledby="signup-title">
+    <div class="wrap signup__grid">
+        <div class="signup__info">
+          <h2 id="signup-title">До встречи <span class="nowrap">5 декабря<svg class="signup__dot" aria-hidden="true"><use href="#shape-business"/></svg></span></h2>
+          <dl class="details">
+            <div><dt>Дата</dt><dd>5 декабря, суббота</dd></div>
+            <div><dt>Время</dt><dd>10:30</dd></div>
+            <div>
+              <dt>Место</dt>
+              <dd><a class="link" href="https://www.google.com/maps/search/?api=1&query=iHUB%20Chisinau%20Strada%2031%20August%201989%2078" target="_blank" rel="noopener">iHub, ул. 31 августа 1989, 78<svg aria-hidden="true"><use href="#icon-out"/></svg></a></dd>
+            </div>
+            <div><dt>Стоимость</dt><dd>450 лей</dd></div>
+            <div><dt>Что взять с собой</dt><dd>Ноутбук, по желанию блокнот</dd></div>
+          </dl>
+        </div>
+
+        <form class="form" id="signup-form" novalidate>
+          <div class="field">
+            <div class="field__line"><label for="f-name">Как вас зовут?</label><input id="f-name" name="name" type="text" placeholder=" " autocomplete="name" required aria-describedby="f-name-err" data-error="Напишите, как к вам обращаться."></div>
+            <p class="field__err" id="f-name-err" hidden></p>
+          </div>
+          <div class="field">
+            <div class="field__line"><label for="f-contact">Телефон или имя в Telegram</label><input id="f-contact" name="contact" type="text" placeholder=" " required aria-describedby="f-contact-err" data-error="Оставьте телефон или имя в Telegram, чтобы мы могли ответить."></div>
+            <p class="field__err" id="f-contact-err" hidden></p>
+          </div>
+          <div class="field">
+            <div class="field__line"><label for="f-about">Чем вы занимаетесь?</label><input id="f-about" name="occupation" type="text" placeholder=" " required aria-describedby="f-about-err" data-error="Напишите пару слов о том, чем вы занимаетесь."></div>
+            <p class="field__err" id="f-about-err" hidden></p>
+          </div>
+          <div class="field">
+            <div class="field__line"><label for="f-tasks">Какие задачи отнимают у вас больше всего времени? <span>(можно пропустить)</span></label><textarea id="f-tasks" name="tasks" rows="1" placeholder=" "></textarea></div>
+          </div>
+          <button class="btn btn--big btn--accent" type="submit">Записаться на встречу</button>
+          <p class="form__note">Откроется Telegram с готовым сообщением, останется нажать «Отправить». Контакт нужен, чтобы подтвердить запись и ответить на ваши вопросы.</p>
+          <p class="form__status" id="form-status" role="status" tabindex="-1" hidden></p>
+        </form>
+
+        <div class="ask">
+          <p>Хотите сначала что-то уточнить? Напишите нам.</p>
+          <div class="ask__links">
+            <a class="btn btn--ghost" data-contact="telegram" data-label="Telegram"><svg aria-hidden="true"><use href="#icon-telegram"/></svg>Telegram</a>
+            <a class="btn btn--ghost" data-contact="whatsapp" data-label="WhatsApp"><svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>WhatsApp</a>
+          </div>
+        </div>
+    </div>
+
+    <footer class="wrap footer">
+      <button class="logo logo--light" type="button" aria-label="heyai.run, AI School for business. Показать следующий вариант" data-logo data-logo-label>
+        <span class="wordmark" aria-hidden="true">
+          <img class="wordmark-hey" src="assets/logo/hey.svg" alt="">
+          <img class="wordmark-ai" src="assets/logo/ai.svg" alt="">
+          <svg class="mode-shape" viewBox="0 0 24 24"><path d="M12 2 L19 5 L22 12 L19 19 L12 22 L5 19 L2 12 L5 5 Z" fill="#AF39FD"/></svg>
+          <img class="wordmark-run" src="assets/logo/run.svg" alt="">
+        </span>
+        <span class="sub-label" aria-hidden="true">
+          <span class="school-label">AI School</span>
+          <span class="phrase-window"><span class="phrase" style="color:#AF39FD">for business</span></span>
+        </span>
+      </button>
+      <div class="footer__side">
+        <a class="link" data-contact="instagram" data-label="Instagram">
+          <svg class="link__lead" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M16.8 7.2v.01" stroke-linecap="round" stroke-width="2"/></svg>
+          Instagram
+        </a>
+        <span>Кишинёв, 2026</span>
+      </div>
+    </footer>
+  </section>
+</main>
+
+<div class="toast" role="status" aria-live="polite" data-toast></div>
+
+<script src="config.js?v=5"></script>
+<script src="script.js?v=5"></script>
 </body>
 </html>

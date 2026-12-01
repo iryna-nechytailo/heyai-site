@@ -1,0 +1,350 @@
+(() => {
+  const site = window.SITE || {};
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* Короткое сообщение внизу экрана */
+  const toast = $('[data-toast]');
+  let toastTimer;
+  function showToast(text) {
+    toast.textContent = text;
+    toast.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 4500);
+  }
+
+  /* Ссылки на Telegram, WhatsApp и Instagram из config.js. Кнопку без ссылки не показываем */
+  $$('[data-contact]').forEach((el) => {
+    const url = site[el.dataset.contact];
+    el.hidden = !url;
+    if (!url) return;
+    el.href = url;
+    el.target = '_blank';
+    el.rel = 'noopener';
+  });
+
+  /* Портреты из config.js. Пока пути нет, остаётся фигура с буквой */
+  $$('[data-photo]').forEach((slot) => {
+    const src = (site.photos || {})[slot.dataset.photo];
+    if (!src) return;
+    const img = new Image();
+    img.alt = slot.dataset.alt;
+    img.onload = () => slot.replaceChildren(img);
+    img.src = src;
+  });
+
+  /* Меню на телефоне */
+  const toggle = $('.nav__toggle');
+  const nav = $('.nav');
+  function setMenu(open) {
+    nav.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+  }
+  toggle.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')));
+  $('.nav__links').addEventListener('click', (event) => { if (event.target.closest('a')) setMenu(false); });
+  document.addEventListener('click', (event) => { if (!nav.contains(event.target)) setMenu(false); });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && nav.classList.contains('is-open')) { setMenu(false); toggle.focus(); }
+  });
+
+  /* Текущий раздел в меню */
+  const links = new Map($$('.nav__links a').map((a) => [a.hash.slice(1), a]));
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      const link = links.get(entry.target.id);
+      if (entry.isIntersecting) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+  }, { rootMargin: '-45% 0px -54% 0px' });
+  links.forEach((_, id) => spy.observe(document.getElementById(id)));
+
+  /* Логотип. Фигуры, цвета и движение один в один из src/App.tsx (слой Figma 75:4320), изменён только ритм смены.
+     Состояние общее: логотипы в шапке и подвале и фигура в заголовке всегда показывают один и тот же вариант.
+     Эти же фигуры и цвета использует блок с тезисами. */
+  const modes = [
+    { label: 'for business', color: '#AF39FD', points: [[12, 2], [19, 5], [22, 12], [19, 19], [12, 22], [5, 19], [2, 12], [5, 5]] },
+    { label: 'for work', color: '#F96800', points: [[3, 3], [12, 3], [21, 3], [21, 12], [21, 21], [12, 21], [3, 21], [3, 12]] },
+    { label: 'for life', color: '#1F87FC', points: [[4, 3], [12, 7], [20, 11], [20, 13], [12, 17], [4, 21], [4, 12], [4, 8]] }
+  ];
+  const REPEAT_DELAY = 2600;
+  const MORPH_TIME = 400;
+  const PHRASE_TIME = 440;
+  // В исходнике фигура подпрыгивает на 8px при логотипе 556px. Здесь прыжок задан в процентах от её размера
+  const LIFT_PERCENT = (-8 / (556 * 0.0428)) * 100;
+
+  const logos = $$('[data-logo]').map((el) => ({ el, phrases: $('.phrase-window', el) }));
+  const modeShapes = $$('.mode-shape, [data-follow-mode]').map((svg) => ({ svg, path: $('path', svg) }));
+
+  const toPath = (points) => `${points.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x} ${y}`).join(' ')} Z`;
+  const hexToRgb = (hex) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+  const interpolateColor = (from, to, progress) => {
+    const end = hexToRgb(to);
+    return `rgb(${hexToRgb(from).map((c, i) => Math.round(c + (end[i] - c) * progress)).join(' ')})`;
+  };
+  const interpolatePoints = (from, to, progress) => from.map(([x, y], i) => [
+    x + (to[i][0] - x) * progress,
+    y + (to[i][1] - y) * progress
+  ]);
+  const easeInOut = (v) => (v < 0.5 ? 4 * v ** 3 : 1 - (-2 * v + 2) ** 3 / 2);
+
+  let modeIndex = 0;
+  let morphFrame = null;
+  let phraseTimer = null;
+  let repeatingCycle;
+
+  function setLogoShape(d, color, lift) {
+    modeShapes.forEach(({ svg, path }) => {
+      path.setAttribute('d', d);
+      path.setAttribute('fill', color);
+      svg.style.transform = `translateY(${lift * LIFT_PERCENT}%)`;
+    });
+  }
+  function makePhrase(mode, className) {
+    const span = document.createElement('span');
+    span.className = className;
+    span.style.color = mode.color;
+    span.textContent = mode.label;
+    return span;
+  }
+
+  function advanceLogo() {
+    const from = modes[modeIndex];
+    modeIndex = (modeIndex + 1) % modes.length;
+    const next = modes[modeIndex];
+
+    cancelAnimationFrame(morphFrame);
+    clearTimeout(phraseTimer);
+    logos.forEach(({ el }) => {
+      if ('logoLabel' in el.dataset) el.setAttribute('aria-label', `heyai.run, AI School ${next.label}. Показать следующий вариант`);
+    });
+
+    if (reduceMotion.matches) {
+      setLogoShape(toPath(next.points), next.color, 0);
+      logos.forEach(({ phrases }) => phrases.replaceChildren(makePhrase(next, 'phrase')));
+      return;
+    }
+
+    logos.forEach(({ phrases }) => {
+      phrases.replaceChildren(makePhrase(from, 'phrase phrase-out'), makePhrase(next, 'phrase phrase-in'));
+    });
+
+    const startedAt = performance.now();
+    const animate = (now) => {
+      // Время кадра бывает чуть раньше startedAt, поэтому прогресс не опускаем ниже нуля
+      const raw = Math.max(0, Math.min((now - startedAt) / MORPH_TIME, 1));
+      const progress = easeInOut(raw);
+      setLogoShape(
+        toPath(interpolatePoints(from.points, next.points, progress)),
+        interpolateColor(from.color, next.color, progress),
+        Math.sin(raw * Math.PI)
+      );
+      if (raw < 1) morphFrame = requestAnimationFrame(animate);
+    };
+    morphFrame = requestAnimationFrame(animate);
+
+    phraseTimer = setTimeout(() => {
+      logos.forEach(({ phrases }) => phrases.replaceChildren(makePhrase(next, 'phrase')));
+    }, PHRASE_TIME);
+  }
+
+  // Смена каждые 2600 мс, клик запускает отсчёт заново. В исходнике был ещё отдельный таймер на 2200 мс,
+  // из-за него один вариант мелькал на 0,4 с, поэтому ритм выровнен
+  function startLogoCycle() {
+    clearInterval(repeatingCycle);
+    repeatingCycle = setInterval(advanceLogo, REPEAT_DELAY);
+  }
+  logos.forEach(({ el }) => el.addEventListener('click', () => {
+    startLogoCycle();
+    advanceLogo();
+  }));
+  startLogoCycle();
+
+  /* Три тезиса. Большая фигура проходит те же три формы, что и в логотипе, и так же подпрыгивает.
+     Слова проявляются вместе с прокруткой. */
+  const section = $('.principles');
+  const stage = $('.principles__stage');
+  const bigShape = $('.principles__shape');
+  const bigPath = $('path', bigShape);
+  const items = $$('.principle').map((el) => {
+    const heading = $('h3', el);
+    const text = heading.textContent;
+    const full = document.createElement('span');
+    full.className = 'sr-only';
+    full.textContent = text;
+    const visual = document.createElement('span');
+    visual.setAttribute('aria-hidden', 'true');
+    const words = text.split(' ').map((word, i) => {
+      const span = document.createElement('span');
+      span.textContent = word;
+      if (i) visual.append(' ');
+      visual.append(span);
+      return span;
+    });
+    heading.replaceChildren(full, visual);
+    return { el, words };
+  });
+
+  const clamp = (v, min = 0, max = 1) => Math.min(max, Math.max(min, v));
+
+  function drawBigShape(position) {
+    const from = Math.min(Math.floor(position), modes.length - 1);
+    const to = Math.min(from + 1, modes.length - 1);
+    const t = position - from;
+    bigPath.setAttribute('d', toPath(interpolatePoints(modes[from].points, modes[to].points, t)));
+    bigPath.setAttribute('fill', interpolateColor(modes[from].color, modes[to].color, t));
+    bigShape.style.transform = `translateY(${Math.sin(t * Math.PI) * -8}%)`;
+  }
+
+  function drawPrinciples() {
+    const view = stage.offsetHeight;
+    const scrolled = -section.getBoundingClientRect().top;
+    const part = (section.offsetHeight - view) / items.length;
+    const active = clamp(Math.floor(scrolled / part), 0, items.length - 1);
+    stage.dataset.mode = active;
+
+    items.forEach(({ el, words }, i) => {
+      el.classList.toggle('is-active', i === active);
+      el.classList.toggle('is-past', i < active);
+      // Первый тезис проявляется ещё на подходе, чтобы по ссылке из меню он был уже читаемым
+      const start = i === 0 ? -view * 0.7 : i * part;
+      const end = i === 0 ? -view * 0.15 : start + part * 0.35;
+      const lit = clamp((scrolled - start) / (end - start)) * words.length;
+      words.forEach((word, w) => { word.style.opacity = (0.3 + 0.7 * clamp(lit - w)).toFixed(3); });
+    });
+
+    // Фигура меняется вокруг границы между тезисами
+    const raw = scrolled / part;
+    let position = 0;
+    for (let edge = 1; edge < items.length; edge++) position += easeInOut(clamp((raw - (edge - 0.2)) / 0.4));
+    drawBigShape(position);
+  }
+
+  let frame = 0;
+  const requestDraw = () => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      if (section.classList.contains('is-pinned')) drawPrinciples();
+    });
+  };
+  let near = false;
+  new IntersectionObserver(([entry]) => {
+    near = entry.isIntersecting;
+    if (near) requestDraw();
+  }, { rootMargin: '20% 0px' }).observe(section);
+
+  function setPinned() {
+    const pinned = !reduceMotion.matches;
+    section.classList.toggle('is-pinned', pinned);
+    if (pinned) { drawPrinciples(); return; }
+    stage.dataset.mode = 0;
+    drawBigShape(0);
+    items.forEach(({ words }) => words.forEach((word) => word.removeAttribute('style')));
+  }
+  const onMove = () => { if (near) requestDraw(); };
+  window.addEventListener('scroll', onMove, { passive: true });
+  window.addEventListener('resize', onMove);
+  reduceMotion.addEventListener('change', setPinned);
+  setPinned();
+
+  /* Форма записи. Поля: name, contact, occupation, tasks */
+  const form = $('#signup-form');
+  const status = $('#form-status');
+  const submit = $('button[type="submit"]', form);
+  const submitLabel = submit.textContent;
+  const required = $$('[required]', form);
+
+  function validate(field) {
+    const error = document.getElementById(`${field.id}-err`);
+    const ok = field.value.trim() !== '';
+    error.hidden = ok;
+    error.textContent = ok ? '' : field.dataset.error;
+    if (ok) field.removeAttribute('aria-invalid');
+    else field.setAttribute('aria-invalid', 'true');
+    return ok;
+  }
+  function showStatus(...content) {
+    status.replaceChildren(...content);
+    status.hidden = false;
+    status.focus();
+  }
+
+  /* Запись через Telegram: открываем чат с готовым текстом. Отправляет его сам человек,
+     поэтому не пишем, что заявка отправлена. Если чат не открылся или пришёл пустым, есть ссылка и копирование. */
+  function signUpInTelegram() {
+    const data = new FormData(form);
+    const value = (name) => data.get(name).trim();
+    const lines = [
+      'Здравствуйте! Хочу записаться на встречу 5 декабря.',
+      `Имя: ${value('name')}`,
+      `Контакт: ${value('contact')}`,
+      `Чем занимаюсь: ${value('occupation')}`
+    ];
+    if (value('tasks')) lines.push(`Больше всего времени отнимают: ${value('tasks')}`);
+    const message = lines.join('\n');
+    const url = `${site.telegram}?text=${encodeURIComponent(message)}`;
+
+    const link = document.createElement('a');
+    link.className = 'link';
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = 'Открыть Telegram';
+
+    const copy = document.createElement('button');
+    copy.className = 'link form__copy';
+    copy.type = 'button';
+    copy.textContent = 'Скопировать заявку';
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(message);
+        showToast('Заявка скопирована. Вставьте её в чат в Telegram.');
+      } catch {
+        showToast('Не получилось скопировать. Откройте Telegram и напишите нам своими словами.');
+      }
+    });
+
+    const actions = document.createElement('span');
+    actions.className = 'form__actions';
+    actions.append(link, copy);
+
+    window.open(url, '_blank', 'noopener');
+    showStatus('Остался один шаг: отправьте готовое сообщение в Telegram. Мы ответим и подтвердим запись. Если чат не открылся или сообщение пустое:', actions);
+  }
+
+  required.forEach((field) => {
+    field.addEventListener('input', () => { if (field.hasAttribute('aria-invalid')) validate(field); });
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    status.hidden = true;
+    const invalid = required.filter((field) => !validate(field));
+    if (invalid.length) { invalid[0].focus(); return; }
+
+    if (!site.formEndpoint) {
+      if (site.telegram) signUpInTelegram();
+      else showStatus('Онлайн-запись пока закрыта. Заявка не отправлена.');
+      return;
+    }
+
+    submit.disabled = true;
+    submit.textContent = 'Отправляем заявку';
+    try {
+      const response = await fetch(site.formEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(Object.fromEntries(new FormData(form)))
+      });
+      if (!response.ok) throw new Error(String(response.status));
+      form.reset();
+      showStatus('Заявка отправлена. Мы напишем вам, чтобы подтвердить запись.');
+    } catch {
+      showStatus('Заявка не отправилась. Проверьте интернет и попробуйте ещё раз или напишите нам в Telegram.');
+    } finally {
+      submit.disabled = false;
+      submit.textContent = submitLabel;
+    }
+  });
+})();
