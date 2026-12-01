@@ -3,8 +3,8 @@
    Правила арт-дирекшна:
    1. Насыщенный цвет живёт в фигурах. Текст стоит на белом, чёрном или светлом оттенке.
       Исключение одно: оранжевая карточка-приглашение, чёрный на оранжевом даёт 6,1:1. Тёмного текста
-      на синем нет, кроме временной буквы «Д» вместо фото. На кнопке формы текст крупный и жирный: белый на фиолетовом
-      и синем, тёмный на оранжевом.
+      на синем нет, кроме временной буквы «Д» вместо фото. На кнопке формы текст всегда белый,
+      крупный и жирный.
    2. Фигуры логотипа: восьмиугольник, квадрат и треугольник. Они есть в логотипе, приглашении и тезисах.
    3. Типографика контрастная: очень крупный заголовок, затем сразу спокойный мелкий текст. */
 
@@ -108,9 +108,10 @@ b { font-weight: 600; }
 .btn--big { width: 100%; min-height: 68px; border-radius: 20px; font-size: 1.25rem; }
 /* Кнопка формы меняет цвет вместе с подписью логотипа, номер варианта ставит script.js.
    Кривая и время те же, что у фигуры в логотипе. Текст крупный и жирный (19px, 700), такому хватает контраста 3:1:
-   белый на фиолетовом 4,3:1 и на синем 3,5:1. На оранжевом белый даёт меньше 3:1, поэтому там текст тёмный, 6,1:1. */
-.btn--mode { background: var(--purple); font-weight: 700; transition: background-color 400ms cubic-bezier(0.65, 0, 0.35, 1), color 400ms cubic-bezier(0.65, 0, 0.35, 1), transform 160ms var(--ease-out); }
-.btn--mode[data-mode="1"] { background: var(--orange); color: var(--ink); }
+   белый на фиолетовом 4,3:1, на синем 3,5:1. На фирменном оранжевом #F96800 белый даёт 2,997:1,
+   поэтому на кнопке оранжевый чуть глубже, #F56600, с ним 3,1:1. */
+.btn--mode { background: var(--purple); font-weight: 700; transition: background-color 400ms cubic-bezier(0.65, 0, 0.35, 1), transform 160ms var(--ease-out); }
+.btn--mode[data-mode="1"] { background: #F56600; }
 .btn--mode[data-mode="2"] { background: var(--blue); }
 .btn--cream { background: var(--cream); color: var(--ink); }
 .btn--ghost { border-color: var(--line-on-ink); background: transparent; }
@@ -119,7 +120,7 @@ b { font-weight: 600; }
 .link .link__lead { width: 22px; height: 22px; margin-right: 4px; }
 @media (hover: hover) and (pointer: fine) {
   .btn:hover { background: #33373D; }
-  .btn--mode[data-mode]:hover { background: var(--ink); color: #fff; transition-duration: 180ms, 180ms, 160ms; }
+  .btn--mode[data-mode]:hover { background: var(--ink); transition-duration: 180ms, 160ms; }
   .btn--cream:hover { background: #fff; }
   .btn--ghost:hover { border-color: var(--on-ink-soft); background: transparent; }
   .link:hover { text-decoration-color: currentColor; }
@@ -163,20 +164,23 @@ b { font-weight: 600; }
 .nav__cta-short, .nav__toggle { display: none; }
 @media (hover: hover) and (pointer: fine) { .nav__links a:hover { color: var(--ink); } }
 
-/* Кнопка записи в меню: при наведении по ней друг за другом пробегают три стрелки в цветах логотипа.
-   Остриё как у треугольника «for life». Последняя стрелка чуть глубже фирменного фиолетового,
-   чтобы белый текст 16px читался (5:1). Когда курсор уходит, стрелки быстро убегают назад. */
-.nav__cta { position: relative; overflow: hidden; isolation: isolate; }
-.nav__cta-run { position: absolute; z-index: -1; inset: -1px; pointer-events: none; }
-.nav__cta-run i { position: absolute; inset: 0 -26px 0 0; clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 50%, calc(100% - 26px) 100%, 0 100%); transform: translateX(-101%); transition: transform 240ms var(--ease-out); }
-.nav__cta-run i:nth-child(1) { background: var(--blue); }
-.nav__cta-run i:nth-child(2) { background: var(--orange); }
-.nav__cta-run i:nth-child(3) { background: var(--purple-text); }
+/* Кнопки записи в меню и в приглашении: при наведении по ним друг за другом пробегают три стрелки
+   в цветах логотипа. Остриё как у треугольника «for life», его длина --tip зависит от высоты кнопки.
+   Последняя стрелка чуть глубже фирменного фиолетового, чтобы белый текст 16px читался (5:1).
+   Когда курсор уходит, стрелки быстро убегают назад.
+   Рамки нет: стрелки обрезаются по её внутреннему краю, и под ней оставалась бы чёрная кайма. */
+.btn--run { --tip: 26px; position: relative; overflow: hidden; border: 0; isolation: isolate; }
+.btn--run.btn--big { --tip: 37px; }
+.btn__run { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
+.btn__run i { position: absolute; inset: 0 calc(-1 * var(--tip)) 0 0; clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%); transform: translateX(-101%); transition: transform 240ms var(--ease-out); }
+.btn__run i:nth-child(1) { background: var(--blue); }
+.btn__run i:nth-child(2) { background: var(--orange); }
+.btn__run i:nth-child(3) { background: var(--purple-text); }
 @media (hover: hover) and (pointer: fine) {
-  .nav__cta:hover { background: var(--ink); }
-  .nav__cta:hover .nav__cta-run i { transform: none; transition: transform 420ms var(--ease-in-out); }
-  .nav__cta:hover .nav__cta-run i:nth-child(2) { transition-delay: 80ms; }
-  .nav__cta:hover .nav__cta-run i:nth-child(3) { transition-delay: 160ms; }
+  .btn--run:hover { background: var(--ink); }
+  .btn--run:hover .btn__run i { transform: none; transition: transform 420ms var(--ease-in-out); }
+  .btn--run:hover .btn__run i:nth-child(2) { transition-delay: 80ms; }
+  .btn--run:hover .btn__run i:nth-child(3) { transition-delay: 160ms; }
 }
 
 /* Главный экран */
@@ -444,7 +448,7 @@ mark:nth-of-type(3) { background: var(--sky); color: var(--sky-ink); }
   .hero h1 > span, .toy, .invite:hover .toy svg, .invite:hover .toy span { animation: none; }
   .btn:active { transform: none; }
   .field__line::after, .field label { transition: none; }
-  .nav__cta-run { display: none; }
-  .nav__cta:hover { background: var(--purple-text); }
+  .btn__run { display: none; }
+  .btn--run:hover { background: var(--purple-text); }
   .btn, .link svg, .toast, .js .nav__links, .nav__bar { transition-property: opacity, visibility, background-color, border-color; }
 }
