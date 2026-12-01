@@ -60,7 +60,7 @@
   links.forEach((_, id) => spy.observe(document.getElementById(id)));
 
   /* Логотип. Фигуры, цвета и движение один в один из src/App.tsx (слой Figma 75:4320), изменён только ритм смены.
-     Состояние общее: логотипы в шапке и подвале и фигура в заголовке всегда показывают один и тот же вариант.
+     Состояние общее: логотипы, фигуры в двух заголовках и кнопка формы всегда показывают один и тот же вариант.
      Эти же фигуры и цвета использует блок с тезисами. */
   const modes = [
     { label: 'for business', color: '#AF39FD', points: [[12, 2], [19, 5], [22, 12], [19, 19], [12, 22], [5, 19], [2, 12], [5, 5]] },
@@ -75,6 +75,8 @@
 
   const logos = $$('[data-logo]').map((el) => ({ el, phrases: $('.phrase-window', el) }));
   const modeShapes = $$('.mode-shape, [data-follow-mode]').map((svg) => ({ svg, path: $('path', svg) }));
+  // Кнопка формы берёт цвет по номеру варианта, сами цвета описаны в styles.css
+  const modeColored = $$('[data-mode-color]');
 
   const toPath = (points) => `${points.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x} ${y}`).join(' ')} Z`;
   const hexToRgb = (hex) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
@@ -115,6 +117,7 @@
 
     cancelAnimationFrame(morphFrame);
     clearTimeout(phraseTimer);
+    modeColored.forEach((el) => { el.dataset.mode = modeIndex; });
     logos.forEach(({ el }) => {
       if ('logoLabel' in el.dataset) el.setAttribute('aria-label', `heyai.run, AI School ${next.label}. Показать следующий вариант`);
     });

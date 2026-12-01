@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500&family=Onest:wght@400;500;600;700&display=swap">
 <!-- Число после ?v= увеличиваем при каждой правке, чтобы браузер не показывал старую версию -->
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -51,7 +51,7 @@
         <a href="#hosts">Кто ведёт</a>
         <a href="#principles">Принципы</a>
       </div>
-      <a class="btn btn--small" href="#signup"><span class="nav__cta-full">Записаться на встречу</span><span class="nav__cta-short" aria-hidden="true">Записаться</span></a>
+      <a class="btn btn--small nav__cta" href="#signup"><span class="nav__cta-run" aria-hidden="true"><i></i><i></i><i></i></span><span class="nav__cta-full">Записаться на встречу</span><span class="nav__cta-short" aria-hidden="true">Записаться</span></a>
       <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Меню">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path class="nav__bar nav__bar--a" d="M4 9h16"/><path class="nav__bar nav__bar--b" d="M4 15h16"/></svg>
       </button>
@@ -269,7 +269,7 @@
   <section class="signup" id="signup" aria-labelledby="signup-title">
     <div class="wrap signup__grid">
         <div class="signup__info">
-          <h2 id="signup-title">До встречи <span class="nowrap">5 декабря<svg class="signup__dot" aria-hidden="true"><use href="#shape-business"/></svg></span></h2>
+          <h2 id="signup-title">До встречи <span class="nowrap">5 декабря<svg class="signup__dot" viewBox="0 0 24 24" aria-hidden="true" data-follow-mode><path d="M12 2 L19 5 L22 12 L19 19 L12 22 L5 19 L2 12 L5 5 Z" fill="#AF39FD"/></svg></span></h2>
           <dl class="details">
             <div><dt>Дата</dt><dd>5 декабря, суббота</dd></div>
             <div><dt>Время</dt><dd>10:30</dd></div>
@@ -298,7 +298,7 @@
           <div class="field">
             <div class="field__line"><label for="f-tasks">Какие задачи отнимают у вас больше всего времени? <span>(можно пропустить)</span></label><textarea id="f-tasks" name="tasks" rows="1" placeholder=" "></textarea></div>
           </div>
-          <button class="btn btn--big btn--accent" type="submit">Записаться на встречу</button>
+          <button class="btn btn--big btn--mode" type="submit" data-mode="0" data-mode-color>Записаться на встречу</button>
           <p class="form__note">Откроется Telegram с готовым сообщением, останется нажать «Отправить». Если вам удобнее WhatsApp, ссылка на него появится здесь же. Контакт нужен, чтобы подтвердить запись и ответить на ваши вопросы.</p>
           <p class="form__status" id="form-status" role="status" tabindex="-1" hidden></p>
         </form>
@@ -338,7 +338,7 @@
 
 <div class="toast" role="status" aria-live="polite" data-toast></div>
 
-<script src="config.js?v=6"></script>
-<script src="script.js?v=6"></script>
+<script src="config.js?v=7"></script>
+<script src="script.js?v=7"></script>
 </body>
 </html>
