@@ -265,17 +265,24 @@ mark:nth-of-type(3) { background: var(--sky); color: var(--sky-ink); }
 .cases__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; }
 .cases__head h3 { display: flex; align-items: baseline; gap: 14px; font-size: var(--t-title); line-height: 1.1; letter-spacing: -0.035em; }
 .cases__head .card__n { margin: 0; }
-.cases { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.cases > li { padding: 18px; border-radius: 18px; background: var(--ink-raised); }
-.cases h4 { font-size: 1.1875rem; line-height: 1.25; letter-spacing: -0.015em; }
-.cases dl { display: grid; gap: 8px; margin-top: 12px; font-size: 1rem; line-height: 1.35; }
-.cases dl > div { display: grid; grid-template-columns: 56px 1fr; }
-.cases dt, .cases dl > div:first-child dd { color: var(--on-ink-soft); }
+.program__note { max-width: 60ch; margin-top: 16px; color: var(--ink-soft); font-size: var(--t-small); line-height: 1.45; }
 
-.card--wide { grid-column: span 6; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px; }
-.card--wide > p { margin: 0; }
-.card--practice { background: var(--lilac); }
-.card--practice h3, .card--practice .card__n, .card--practice > p { color: var(--lilac-ink); }
+/* Пять кейсов: три в первом ряду, два во втором */
+.cases { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.cases > li { grid-column: span 2; padding: 18px; border-radius: 18px; background: var(--ink-raised); }
+.cases > li:nth-child(n+4) { grid-column: span 3; }
+.cases h4 { font-size: 1.1875rem; line-height: 1.25; letter-spacing: -0.015em; }
+.cases p { margin-top: 10px; color: var(--on-ink-soft); font-size: 1rem; line-height: 1.4; }
+
+/* Безопасность: на всю ширину и с акцентом, тёмный текст на светло-лиловом */
+.card--safety { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 20px 40px; background: var(--lilac); color: var(--lilac-ink); }
+.card--safety .card__n { margin: 0; color: var(--lilac-ink); }
+.safety__flag { display: inline-block; margin-bottom: 14px; padding: 4px 12px; border-radius: 999px; background: var(--purple-text); color: #fff; font-size: var(--t-small); font-weight: 600; }
+.card--safety h3 { display: flex; align-items: baseline; gap: 14px; font-size: var(--t-title); line-height: 1.1; letter-spacing: -0.035em; }
+.safety__lead { margin-top: 14px; font-size: 1.1875rem; font-weight: 500; line-height: 1.35; }
+.safety__list { display: grid; gap: 12px; align-content: center; font-size: 1.0625rem; line-height: 1.4; }
+.safety__list li { position: relative; padding-left: 26px; }
+.safety__list li::before { content: ""; position: absolute; top: 0.45em; left: 0; width: 12px; height: 12px; background: var(--purple-text); clip-path: polygon(50% 0, 79% 12%, 100% 50%, 79% 88%, 50% 100%, 21% 88%, 0 50%, 21% 12%); }
 
 /* Ведущие */
 .hosts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
@@ -318,6 +325,8 @@ mark:nth-of-type(3) { background: var(--sky); color: var(--sky-ink); }
 .details dt { color: var(--on-ink-soft); }
 .details dd { margin-top: 4px; font-size: 1.25rem; font-weight: 500; line-height: 1.35; }
 /* Стрелка остаётся в строке с адресом, даже если он перенёсся */
+.details > .details__wide { grid-column: 1 / -1; }
+.details__note { display: block; max-width: 46ch; margin-top: 8px; font-size: 1rem; font-weight: 400; color: var(--on-ink-soft); line-height: 1.45; }
 .details .link { display: inline; }
 .details .link svg { display: inline-block; margin-left: 4px; vertical-align: -0.1em; }
 .ask { grid-column: 1; align-self: end; }
@@ -384,7 +393,9 @@ mark:nth-of-type(3) { background: var(--sky); color: var(--sky-ink); }
   .card--words { grid-column: span 7; }
   .card--questions { grid-column: 1 / -1; }
   .cases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .card--wide { grid-template-columns: 1fr; align-content: start; }
+  .cases > li, .cases > li:nth-child(n+4) { grid-column: span 1; }
+  .cases > li:last-child { grid-column: 1 / -1; }
+  .card--safety { grid-template-columns: 1fr; }
   .host { grid-template-columns: 1fr; }
   .host__photo { min-height: 0; aspect-ratio: 1; }
   .host__text { min-height: 260px; }
@@ -431,8 +442,9 @@ mark:nth-of-type(3) { background: var(--sky); color: var(--sky-ink); }
   .folder__body { padding: 24px; }
   .folder__tab { left: 24px; }
   .card { padding: 20px; }
-  .card--hello, .card--words, .card--wide { grid-column: 1 / -1; }
+  .card--hello, .card--words { grid-column: 1 / -1; }
   .cases, .hosts { grid-template-columns: 1fr; }
+  .cases > li:last-child { grid-column: auto; }
   .cases > li { padding: 16px; }
   .principle p { margin-top: 18px; font-size: 1.0625rem; }
   .details { gap: 24px 16px; }
