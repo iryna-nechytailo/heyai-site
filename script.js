@@ -251,7 +251,7 @@
   reduceMotion.addEventListener('change', setPinned);
   setPinned();
 
-  /* Форма записи. Поля: name, contact, occupation, tasks */
+  /* Форма записи. Поля: name, contact, occupation, level (опыт с ИИ), tasks */
   const form = $('#signup-form');
   const status = $('#form-status');
   const submit = $('button[type="submit"]', form);
@@ -277,12 +277,13 @@
      поэтому не пишем, что заявка отправлена. Если чат не открылся или пришёл пустым, есть ссылка и копирование. */
   function signUpInTelegram() {
     const data = new FormData(form);
-    const value = (name) => data.get(name).trim();
+    const value = (name) => (data.get(name) || '').trim();
     const lines = [
       'Здравствуйте! Хочу записаться на встречу 8 декабря.',
       `Имя: ${value('name')}`,
       `Контакт: ${value('contact')}`,
-      `Чем занимаюсь: ${value('occupation')}`
+      `Чем занимаюсь: ${value('occupation')}`,
+      `Опыт с ИИ: ${value('level')}`
     ];
     if (value('tasks')) lines.push(`Больше всего времени отнимают: ${value('tasks')}`);
     const message = lines.join('\n');

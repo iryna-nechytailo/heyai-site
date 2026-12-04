@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500&family=Onest:wght@400;500;600;700&display=swap">
 <!-- Число после ?v= увеличиваем при каждой правке, чтобы браузер не показывал старую версию -->
-<link rel="stylesheet" href="styles.css?v=16">
+<link rel="stylesheet" href="styles.css?v=22">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -242,15 +242,15 @@
         <div class="principles__list">
           <article class="principle">
             <h3>Мы не обещаем магию.</h3>
-            <p>Помогаем понять, как работает ИИ, владеть терминологией и выбирать, кому доверять и за что платить.</p>
+            <p>Объясняем, как устроен ИИ, чтобы вы осознанно выбирали инструменты и решения.</p>
           </article>
           <article class="principle">
             <h3>Мы отдаём ИИ только то, что не&nbsp;стоит нам доверия и&nbsp;уважения людей.</h3>
-            <p>Говорим о том, что действительно не может заменить человека и где лучше развивать свои навыки.</p>
+            <p>Усиливаем то, в чём человека не заменить, и бережём репутацию от лишней автоматизации.</p>
           </article>
           <article class="principle">
             <h3>Сэкономленное время принадлежит вам и&nbsp;вашим близким, а&nbsp;не&nbsp;новым задачам.</h3>
-            <p>Показываем, с чем ИИ справляется хорошо и где качественно экономит ваше время.</p>
+            <p>ИИ создан, чтобы делать жизнь проще, а ваш день спокойнее и свободнее.</p>
           </article>
         </div>
       </div>
@@ -286,6 +286,17 @@
           <div class="field">
             <div class="field__line"><label for="f-about">Чем вы занимаетесь?</label><input id="f-about" name="occupation" type="text" placeholder=" " required aria-describedby="f-about-err" data-error="Напишите пару слов о том, чем вы занимаетесь."></div>
             <p class="field__err" id="f-about-err" hidden></p>
+          </div>
+          <div class="field">
+            <div class="field__line field__line--select"><label for="f-level">Вы уже пользуетесь Claude?</label><select id="f-level" name="level" required aria-describedby="f-level-hint f-level-err" data-error="Выберите вариант, который ближе всего. Подходит любой ответ.">
+              <option value="" selected disabled hidden></option>
+              <option>Пока не пользуюсь ИИ</option>
+              <option>Пользуюсь другим ИИ</option>
+              <option>Пробую Claude иногда</option>
+              <option>Работаю в Claude регулярно</option>
+            </select></div>
+            <p class="field__hint" id="f-level-hint">Так мы поймём, с чего начать. Подходит любой ответ.</p>
+            <p class="field__err" id="f-level-err" hidden></p>
           </div>
           <div class="field">
             <div class="field__line"><label for="f-tasks">Какие задачи отнимают у вас больше всего времени? <span>(можно пропустить)</span></label><textarea id="f-tasks" name="tasks" rows="1" placeholder=" "></textarea></div>
@@ -330,7 +341,7 @@
 
 <div class="toast" role="status" aria-live="polite" data-toast></div>
 
-<script src="config.js?v=16"></script>
-<script src="script.js?v=16"></script>
+<script src="config.js?v=22"></script>
+<script src="script.js?v=22"></script>
 </body>
 </html>
