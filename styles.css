@@ -304,7 +304,6 @@ mark:nth-of-type(3) { background: var(--sky); color: var(--sky-ink); }
 .principles__shape { position: absolute; top: 50%; right: -9vw; width: min(42vw, 78svh); aspect-ratio: 1; overflow: visible; translate: 0 -50%; }
 .principles__list { position: relative; display: grid; gap: 88px; width: min(100%, 58vw); }
 .principle h3 { font-size: clamp(2.25rem, 5vw, 4.75rem); line-height: 1.02; letter-spacing: -0.05em; text-wrap: wrap; }
-.principle p { max-width: 29em; margin-top: 28px; font-size: 1.125rem; }
 
 .principles.is-pinned { height: calc(100svh + 240vh); }
 .is-pinned .principles__stage { position: sticky; top: 0; display: grid; align-items: center; height: 100svh; padding-block: var(--header-h) 24px; }
@@ -449,7 +448,6 @@ mark:nth-of-type(3) { background: var(--sky); color: var(--sky-ink); }
   .cases, .hosts { grid-template-columns: 1fr; }
   .cases > li:last-child { grid-column: auto; }
   .cases > li { padding: 16px; }
-  .principle p { margin-top: 18px; font-size: 1.0625rem; }
   .details { gap: 24px 16px; }
   .details > :nth-child(3), .details > :nth-child(5) { grid-column: 1 / -1; }
   .ask__links .btn { flex: 1; }
