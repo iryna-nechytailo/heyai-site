@@ -289,7 +289,7 @@
     const data = new FormData(form);
     const value = (name) => (data.get(name) || '').trim();
     const lines = [
-      'Здравствуйте! Хочу записаться на встречу 9 декабря.',
+      'Здравствуйте! Хочу записаться на встречу 8 декабря.',
       `Имя: ${value('name')}`,
       `Контакт: ${value('contact')}`,
       `Чем занимаюсь: ${value('occupation')}`,
