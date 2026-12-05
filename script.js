@@ -48,6 +48,16 @@
     if (event.key === 'Escape' && nav.classList.contains('is-open')) { setMenu(false); toggle.focus(); }
   });
 
+  /* Логотип ведёт наверх без «#top» в адресе. Если страницу открыли по ссылке с #top, тоже убираем его */
+  const cleanUrl = () => history.replaceState(null, '', location.pathname + location.search);
+  if (location.hash === '#top') cleanUrl();
+  $$('a[href="#top"]').forEach((a) => a.addEventListener('click', (event) => {
+    event.preventDefault();
+    setMenu(false);
+    window.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    if (location.hash) cleanUrl();
+  }));
+
   /* Текущий раздел в меню */
   const links = new Map($$('.nav__links a').map((a) => [a.hash.slice(1), a]));
   const spy = new IntersectionObserver((entries) => {
