@@ -1,4 +1,4 @@
-/* heyai.run, вариация v3.
+/* heyai.run, v4: главная с несколькими датами встреч (основа v3).
 
    Правила арт-дирекшна:
    1. Насыщенный цвет живёт в фигурах. Текст стоит на белом, чёрном или светлом оттенке.
@@ -183,8 +183,27 @@ b { font-weight: 600; }
   .btn--run:hover .btn__run i:nth-child(3) { transition-delay: 160ms; }
 }
 
-/* Главный экран */
-.hero__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 468px); align-items: center; gap: clamp(32px, 4vw, 64px); min-height: min(calc(100svh - var(--header-h)), 820px); padding-block: 8px 40px; }
+/* WhatsApp и Telegram в меню: второстепенные кнопки на светлом фоне, без текста.
+   При наведении из центра друг за другом расходятся три круга в цветах логотипа, как стрелки у кнопки записи,
+   последний круг фиолетовый, иконка становится белой. Когда курсор уходит, круги быстро сжимаются обратно. */
+.nav__social { display: flex; gap: 4px; }
+.btn--icon { position: relative; width: 48px; min-height: 48px; padding: 0; border: 0; border-radius: 12px; overflow: hidden; isolation: isolate; background: var(--paper); color: var(--ink); transition: color 160ms ease, transform 160ms var(--ease-out); }
+.btn__ring { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
+.btn__ring i { position: absolute; top: 50%; left: 50%; width: 150%; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; scale: 0; transition: scale 220ms var(--ease-out); }
+.btn__ring i:nth-child(1) { background: var(--blue); }
+.btn__ring i:nth-child(2) { background: var(--orange); }
+.btn__ring i:nth-child(3) { background: var(--purple-text); }
+.nav__menu-social { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .btn--icon:hover { background: var(--paper); color: #fff; transition-delay: 120ms, 0ms; }
+  .btn--icon:hover .btn__ring i { scale: 1; transition: scale 420ms var(--ease-in-out); }
+  .btn--icon:hover .btn__ring i:nth-child(2) { transition-delay: 70ms; }
+  .btn--icon:hover .btn__ring i:nth-child(3) { transition-delay: 140ms; }
+}
+
+/* Главный экран: сверху заголовок и подводка, под ними карточки дат */
+.hero { padding-bottom: clamp(24px, 3vw, 40px); }
+.hero__top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 29em); align-items: end; gap: 24px clamp(32px, 4vw, 64px); padding-block: 48px; }
 .hero__sub { font-size: 1.125rem; font-weight: 500; }
 .hero h1 { margin: 20px 0 0 -0.03em; font-size: var(--t-giant); line-height: 0.92; letter-spacing: -0.06em; }
 .hero h1 > span { display: block; white-space: nowrap; animation: line-rise 800ms var(--ease-out) backwards; }
@@ -193,38 +212,70 @@ b { font-weight: 600; }
 /* Строки только сдвигаются и не прячутся, чтобы заголовок читался с первого кадра */
 @keyframes line-rise { from { transform: translateY(0.22em); } }
 .h1-shape { display: inline-block; width: 0.25em; height: 0.25em; margin-left: 0.06em; overflow: visible; }
-.hero__lead { max-width: 29em; margin-top: 36px; font-size: clamp(1.125rem, 1.45vw, 1.3125rem); line-height: 1.5; }
+.hero__lead { max-width: 29em; padding-bottom: 0.5em; font-size: clamp(1.125rem, 1.45vw, 1.3125rem); line-height: 1.5; }
 
-/* Карточка-приглашение: афиша, на которую упали фигуры из логотипа */
-.invite { container-type: inline-size; padding: 28px; border-radius: 40px; background: var(--orange); }
-.invite__kind { font-weight: 500; }
-.invite__date { margin-top: 4px; font-size: clamp(3rem, 18.5cqw, 5rem); font-weight: 500; line-height: 1; letter-spacing: -0.055em; white-space: nowrap; }
-.toys { position: relative; height: 57cqw; margin-top: 22px; }
-.toy { position: absolute; display: grid; place-items: center; rotate: var(--tilt); animation: toy-drop 1100ms var(--spring) var(--wait) backwards; }
+/* Карточки дат. Композиция «сэндвич»: сверху узкая серая полоса с прошедшей датой, в центре ряд из трёх одинаковых
+   карточек будущих встреч, снизу белая полоса с тем, что общее для всех дат. Порядок хронологический, слева направо.
+   Цвет карточки задаёт фон, текст и цвета фигур. Текст на насыщенном фоне только там, где хватает контраста:
+   чёрный на оранжевом 6,1:1, белый на глубоком фиолетовом 6,3:1, белый на глубоком синем 5,4:1.
+   На компьютере и телефоне карточки вертикальные. На планшете они стоят друг под другом и становятся горизонтальными:
+   дата и кнопка слева, фигуры справа, так ни одна карточка не остаётся одна во втором ряду. Горизонтальной прокрутки нет нигде. */
+.events { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+.event { --stagger: 0ms; container-type: inline-size; border-radius: 40px; background: var(--card); color: var(--card-ink); }
+.event:nth-child(3) { --stagger: 140ms; }
+.event:nth-child(4) { --stagger: 280ms; }
+.event:nth-child(n+5) { --stagger: 420ms; }
+.event--orange { --card: var(--orange); --card-ink: var(--ink); --price: var(--purple-text); --price-ink: #fff; --time: var(--cream); --play: var(--blue); }
+.event--purple { --card: var(--purple-deep); --card-ink: #fff; --price: var(--orange); --price-ink: var(--ink); --time: var(--cream); --play: var(--blue); }
+.event--blue { --card: var(--blue-text); --card-ink: #fff; --price: var(--purple-text); --price-ink: #fff; --time: var(--cream); --play: var(--orange); }
+
+/* Сетка внутри карточки. Кнопка всегда внизу, поэтому карточки в ряду одной высоты и кнопки на одной линии */
+.event:not(.is-past) { display: grid; grid-template: "kind" auto "date" auto "art" 1fr "cta" auto / minmax(0, 1fr); padding: 28px; }
+.event__kind { grid-area: kind; font-weight: 500; }
+.event__date { grid-area: date; margin-top: 4px; font-size: clamp(2.25rem, 17.5cqw, 5rem); font-weight: 500; line-height: 1; letter-spacing: -0.055em; white-space: nowrap; }
+.event__art { grid-area: art; align-self: center; container-type: inline-size; margin-block: 22px 28px; }
+/* Подпись кнопки мельчает вместе с карточкой, чтобы не упираться в края */
+.event__cta { grid-area: cta; padding-inline: 16px; font-size: clamp(1rem, 5.4cqw, 1.25rem); }
+@media (min-width: 641px) and (max-width: 899px) {
+  .event:not(.is-past) { grid-template: "kind art" auto "date art" auto "gap art" 1fr "cta art" auto / minmax(0, 1fr) minmax(0, 0.9fr); column-gap: 40px; padding: 32px; }
+  .event__date { margin-bottom: 28px; font-size: clamp(3rem, 10cqw, 4.5rem); }
+  .event__art { margin: 0; }
+}
+
+/* Прошедшая встреча: узкая серая полоса, дата, благодарность и штамп в одну строку */
+.event.is-past { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; grid-column: 1 / -1; padding: 16px 16px 16px 28px; border-radius: var(--r-card); --card: #E4E0E1; --card-ink: var(--ink-soft); }
+.event.is-past .event__date { margin: 0; font-size: 1.75rem; letter-spacing: -0.04em; }
+.event__done { font-weight: 500; line-height: 1.4; }
+.event__stamp { margin-left: auto; padding: 5px 14px; border: 2px solid currentColor; border-radius: 999px; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.08em; line-height: 1.3; text-transform: uppercase; rotate: -4deg; }
+
+.toys { position: relative; height: 57cqw; }
+.toy { position: absolute; display: grid; place-items: center; rotate: var(--tilt); animation: toy-drop 1100ms var(--spring) calc(var(--wait) + var(--stagger)) backwards; }
 .toy svg { grid-area: 1 / 1; width: 100%; height: 100%; fill: var(--fill); }
 .toy span { grid-area: 1 / 1; display: grid; justify-items: center; font-size: max(1rem, 4.6cqw); font-weight: 500; line-height: 1.15; }
 .toy b { line-height: 0.95; letter-spacing: -0.05em; }
-.toy--price { --fill: var(--purple-text); --tilt: -8deg; --wait: 120ms; left: -2%; bottom: 0; width: 56cqw; height: 56cqw; color: #fff; }
+.toy__day { font-style: normal; }
+.toy--price { --fill: var(--price); --tilt: -8deg; --wait: 120ms; left: -2%; bottom: 0; width: 56cqw; height: 56cqw; color: var(--price-ink); }
 .toy--price b { font-size: 22cqw; }
 .toy--price span { font-size: max(1.25rem, 7.2cqw); }
-.toy--time { --fill: var(--cream); --tilt: 7deg; --wait: 240ms; right: 1%; bottom: 1cqw; width: 42cqw; height: 42cqw; color: var(--ink); }
+.toy--time { --fill: var(--time); --tilt: 7deg; --wait: 240ms; right: 1%; bottom: 1cqw; width: 42cqw; height: 42cqw; color: var(--ink); }
 .toy--time b { font-size: 13.5cqw; }
-.toy--play { --fill: var(--blue); --tilt: 9deg; --wait: 360ms; left: 50cqw; top: -1cqw; width: 23cqw; height: 26cqw; }
+.toy--play { --fill: var(--play); --tilt: 9deg; --wait: 360ms; left: 50cqw; top: -1cqw; width: 23cqw; height: 26cqw; }
 @keyframes toy-drop { from { translate: 0 -64px; rotate: calc(var(--tilt) * -2.4); } }
-
-.invite__facts { display: grid; gap: 10px; margin-block: 24px; line-height: 1.4; }
-.invite__facts > div { display: grid; grid-template-columns: 84px 1fr; }
-.invite__facts dd { font-weight: 500; }
-.invite__contacts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-top: 8px; }
-.invite__contacts .btn { border-radius: 20px; }
 
 /* При наведении фигуры подпрыгивают друг за другом, как фигура в логотипе */
 @keyframes hop { 50% { transform: translateY(-14%); } }
 @media (hover: hover) and (pointer: fine) {
-  .invite:hover .toy svg, .invite:hover .toy span { animation: hop 420ms ease-in-out var(--hop, 0ms); }
-  .invite .toy--play { --hop: 70ms; }
-  .invite .toy--time { --hop: 140ms; }
+  .event:hover .toy svg, .event:hover .toy span { animation: hop 420ms ease-in-out var(--hop, 0ms); }
+  .event .toy--play { --hop: 70ms; }
+  .event .toy--time { --hop: 140ms; }
 }
+
+/* Общее для всех дат: одной строкой под карточками */
+.events__common { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.2fr) minmax(0, 1.7fr) minmax(0, 1fr); gap: 20px clamp(24px, 3vw, 48px); margin-top: var(--gap); padding: 24px 28px; border-radius: var(--r-card); background: var(--surface); line-height: 1.4; }
+.events__common dt { color: var(--ink-soft); font-size: var(--t-small); }
+.events__common dd { margin-top: 4px; font-weight: 500; }
+.events__common .link { display: inline; }
+.events__common .link svg { display: inline-block; margin-left: 4px; vertical-align: -0.1em; }
 
 /* Заголовки разделов */
 .section { padding-block: var(--section); }
@@ -361,6 +412,22 @@ mark:nth-of-type(3) { background: var(--sky); color: var(--sky-ink); }
 /* Выпадающий список: та же линия, что у полей, и стрелка справа. Подпись не перехватывает клик, чтобы список открывался */
 .field__line--select label { pointer-events: none; }
 .field select { appearance: none; padding-right: 32px; cursor: pointer; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2355585C' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 4px center / 14px; }
+/* Выбор даты в форме */
+.field--dates { min-width: 0; margin: 0; padding: 0; border: 0; }
+.field--dates legend { margin-bottom: 10px; padding: 0; color: var(--ink-soft); font-size: 0.9rem; line-height: 1.3; }
+.date-options { display: grid; gap: 6px; }
+/* .field label задаёт подписи полей ширину 80% и мелкий шрифт, строкам с датами это не нужно */
+.field .date-option { position: relative; display: grid; justify-self: stretch; max-width: none; color: inherit; font-size: inherit; cursor: pointer; transition: none; }
+.date-option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.date-option > span { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; padding: 12px 16px; border: 1px solid #8A8D92; border-radius: 12px; color: var(--ink-soft); font-size: var(--t-small); line-height: 1.3; transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease; }
+.date-option b { color: var(--ink); font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; transition: color 180ms ease; }
+.date-option:has(:checked) > span { border-color: var(--ink); background: var(--ink); color: var(--on-ink-soft); }
+.date-option:has(:checked) b { color: #fff; }
+.date-option:has(:focus-visible) > span { outline: 3px solid var(--blue); outline-offset: 2px; }
+.field .date-option.is-past { cursor: not-allowed; }
+.date-option.is-past > span { border-style: dashed; border-color: var(--line); background: var(--paper); }
+.date-option.is-past b { color: var(--ink-soft); text-decoration: line-through; }
+@media (hover: hover) and (pointer: fine) { .date-option:not(.is-past):hover > span { border-color: var(--ink); } }
 .field__hint { color: var(--ink-soft); font-size: var(--t-small); line-height: 1.4; }
 .form__note { color: var(--ink-soft); font-size: var(--t-small); line-height: 1.45; }
 .form__status { padding: 16px; border-radius: 14px; background: var(--sky); color: var(--sky-ink); font-weight: 500; line-height: 1.45; }
@@ -387,6 +454,17 @@ mark:nth-of-type(3) { background: var(--sky); color: var(--sky-ink); }
   }
 }
 
+/* Узкий планшет: карточки друг под другом, горизонтальные */
+@media (max-width: 899px) {
+  .events { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Меню с мессенджерами шире, поэтому короткая подпись у кнопки записи включается раньше */
+@media (max-width: 1120px) {
+  .nav__cta-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .nav__cta-short { display: inline; }
+}
+
 /* Планшет */
 @media (max-width: 1080px) {
   .folders { grid-template-columns: 1fr; gap: 8px; }
@@ -401,6 +479,8 @@ mark:nth-of-type(3) { background: var(--sky); color: var(--sky-ink); }
   .host { grid-template-columns: 1fr; }
   .host__photo { min-height: 0; aspect-ratio: 1; }
   .host__text { min-height: 260px; }
+
+  .events__common { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* На узких экранах ссылки уходят в меню */
@@ -414,9 +494,8 @@ mark:nth-of-type(3) { background: var(--sky); color: var(--sky-ink); }
   .js .is-open .nav__links { opacity: 1; visibility: visible; transform: none; transition-duration: 200ms; transition-delay: 0s; }
   .nav__links a { padding: 13px 14px; font-size: 1.0625rem; }
 
-  .hero__grid { grid-template-columns: 1fr; min-height: 0; gap: 40px; padding-block: 24px 32px; }
+  .hero__top { grid-template-columns: 1fr; padding-block: 24px 32px; }
   .hero h1 { font-size: clamp(4rem, 20vw, 9.5rem); }
-  .invite { width: 100%; max-width: 520px; }
   .section__head, .signup__grid { grid-template-columns: minmax(0, 1fr); }
   .form, .ask { grid-column: 1; grid-row: auto; }
 
@@ -437,10 +516,17 @@ mark:nth-of-type(3) { background: var(--sky); color: var(--sky-ink); }
   .btn--small { min-height: 44px; padding: 8px 14px; }
   .nav__cta-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .nav__cta-short { display: inline; }
+  .nav__social { display: none; }
+  .js .nav__menu-social { display: flex; gap: 8px; margin-top: 6px; padding: 10px 4px 2px; border-top: 1px solid var(--line); }
+  .nav__menu-social .btn--icon { flex: 1; width: auto; gap: 8px; padding-inline: 12px; color: var(--ink); font-size: 1rem; }
+  .nav__menu-social .btn--icon svg { width: 20px; height: 20px; }
 
   .hero__lead { margin-top: 24px; }
-  .invite { padding: 22px; border-radius: 32px; }
-  .invite__contacts .btn { padding-inline: 12px; }
+  .event:not(.is-past) { padding: 22px; border-radius: 32px; }
+  .event.is-past { padding: 14px 14px 14px 20px; border-radius: 24px; }
+  .event.is-past .event__date { font-size: 1.5rem; }
+  .event.is-past .event__done { order: 3; flex-basis: 100%; font-size: var(--t-small); }
+  .events__common { grid-template-columns: 1fr; gap: 16px; padding: 20px; }
   .folder__body { padding: 24px; }
   .folder__tab { left: 24px; }
   .card { padding: 20px; }
@@ -458,10 +544,11 @@ mark:nth-of-type(3) { background: var(--sky); color: var(--sky-ink); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .phrase-in, .phrase-out { animation-duration: 1ms; animation-delay: 0ms; }
-  .hero h1 > span, .toy, .invite:hover .toy svg, .invite:hover .toy span { animation: none; }
+  .hero h1 > span, .toy, .event:hover .toy svg, .event:hover .toy span { animation: none; }
   .btn:active { transform: none; }
   .field__line::after, .field label { transition: none; }
-  .btn__run { display: none; }
+  .btn__run, .btn__ring { display: none; }
+  .btn--icon:hover { background: var(--purple-text); color: #fff; }
   .btn--run:hover { background: var(--purple-text); }
   .btn, .link svg, .toast, .js .nav__links, .nav__bar { transition-property: opacity, visibility, background-color, border-color; }
 }

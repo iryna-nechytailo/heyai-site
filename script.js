@@ -59,7 +59,7 @@
   }));
 
   /* Текущий раздел в меню */
-  const links = new Map($$('.nav__links a').map((a) => [a.hash.slice(1), a]));
+  const links = new Map($$('.nav__links > a[href^="#"]').map((a) => [a.hash.slice(1), a]));
   const spy = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       const link = links.get(entry.target.id);
@@ -261,11 +261,79 @@
   reduceMotion.addEventListener('change', setPinned);
   setPinned();
 
-  /* Форма записи. Поля: name, contact, occupation, level (опыт с ИИ), tasks */
+  /* Даты встреч. У каждой даты своя карточка в index.html (data-date в виде ГГГГ-ММ-ДД).
+     Встреча прошла, если по Кишинёву уже позже её окончания (eventEnd в config.js): карточка сворачивается
+     в серую полосу со штампом «Прошла» и благодарностью. Из прошедших остаётся только последняя, в форме их нет.
+     Выбранная дата общая для заголовка и подробностей в блоке записи, формы и сообщения в Telegram. */
+  const eventEnd = site.eventEnd || '21:30';
+  // Сейчас по Кишинёву в виде «2026-12-10 20:15», так сравнение не зависит от часового пояса посетителя
+  const nowInChisinau = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Europe/Chisinau', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false
+  }).format(new Date()).replace('T', ' ');
+
+  const events = $$('.event[data-date]').map((card) => ({
+    card,
+    iso: card.dataset.date,
+    label: $('.event__date', card).textContent.trim(),
+    weekday: $('[data-weekday]', card)?.textContent.trim() || '',
+    past: `${card.dataset.date} ${eventEnd}` <= nowInChisinau
+  }));
+
+  // Прошедшая карточка сворачивается в серую полосу: дата, благодарность и штамп
+  function markPast(event) {
+    const { card } = event;
+    if (card.classList.contains('is-past')) return;
+    card.className = 'event event--past is-past';
+    card.setAttribute('aria-label', `Встреча ${event.label}, прошла`);
+    const done = Object.assign(document.createElement('p'), { className: 'event__done', textContent: 'Встреча прошла. Спасибо всем, кто пришёл' });
+    const stamp = Object.assign(document.createElement('p'), { className: 'event__stamp', textContent: 'Прошла' });
+    card.replaceChildren($('.event__date', card), done, stamp);
+  }
+  const pastEvents = events.filter((event) => event.past);
+  pastEvents.forEach((event, i) => {
+    markPast(event);
+    event.card.hidden = i < pastEvents.length - 1;
+  });
+
+  const upcoming = events.filter((event) => !event.past);
+  if (upcoming[0]) $('.event__kind', upcoming[0].card).textContent = 'Ближайшая встреча';
+
+  // В форме только будущие даты
+  const optionsBox = $('[data-date-options]');
+  optionsBox.replaceChildren(...upcoming.map((event) => {
+    const option = document.createElement('label');
+    option.className = 'date-option';
+    option.innerHTML = `<input type="radio" name="date" value="${event.iso}"><span><b>${event.label}</b> ${event.weekday}</span>`;
+    $('input', option).addEventListener('change', () => selectDate(event.iso));
+    return option;
+  }));
+
+  let selected = null;
+  function selectDate(iso) {
+    const event = upcoming.find((item) => item.iso === iso);
+    if (!event) return;
+    selected = event;
+    $$('[data-date-label]').forEach((el) => { el.textContent = event.label; });
+    $$('[data-date-weekday]').forEach((el) => { el.textContent = event.weekday; });
+    $$('input[name="date"]', optionsBox).forEach((input) => { input.checked = input.value === iso; });
+    $('#f-date-err').hidden = true;
+  }
+  // Кнопка «Записаться на…» в карточке сразу выбирает эту дату в форме
+  $$('[data-signup-date]').forEach((button) => button.addEventListener('click', () => selectDate(button.dataset.signupDate)));
+
+  if (upcoming[0]) selectDate(upcoming[0].iso);
+  else {
+    // Все даты прошли: зовём дождаться новых
+    $('#signup-title').textContent = 'Скоро новые даты';
+    $$('[data-date-label]').forEach((el) => { el.textContent = 'новые даты'; });
+  }
+
+  /* Форма записи. Поля: date, name, contact, occupation, level (опыт с ИИ) */
   const form = $('#signup-form');
   const status = $('#form-status');
   const submit = $('button[type="submit"]', form);
-  const submitLabel = submit.textContent;
+  // Внутри подписи кнопки есть дата, поэтому сохраняем разметку, а не только текст
+  const submitLabel = submit.innerHTML;
   const required = $$('[required]', form);
 
   function validate(field) {
@@ -289,13 +357,12 @@
     const data = new FormData(form);
     const value = (name) => (data.get(name) || '').trim();
     const lines = [
-      'Здравствуйте! Хочу записаться на встречу 8 декабря.',
+      `Здравствуйте! Хочу записаться на встречу ${selected.label}.`,
       `Имя: ${value('name')}`,
       `Контакт: ${value('contact')}`,
       `Чем занимаюсь: ${value('occupation')}`,
       `Опыт с ИИ: ${value('level')}`
     ];
-    if (value('tasks')) lines.push(`Больше всего времени отнимают: ${value('tasks')}`);
     const message = lines.join('\n');
     const chatUrl = (base) => `${base}?text=${encodeURIComponent(message)}`;
     const chatLink = (base, label) => {
@@ -340,6 +407,11 @@
     event.preventDefault();
     status.hidden = true;
     const invalid = required.filter((field) => !validate(field));
+    const dateErr = $('#f-date-err');
+    const dateOk = Boolean(selected);
+    dateErr.hidden = dateOk;
+    dateErr.textContent = dateOk ? '' : 'Свободных дат пока нет. Напишите нам, и мы сообщим о новых встречах.';
+    if (!dateOk) { $('input[name="date"]', form)?.focus(); return; }
     if (invalid.length) { invalid[0].focus(); return; }
 
     if (!site.formEndpoint) {
@@ -363,7 +435,8 @@
       showStatus('Заявка не отправилась. Проверьте интернет и попробуйте ещё раз или напишите нам в Telegram или WhatsApp.');
     } finally {
       submit.disabled = false;
-      submit.textContent = submitLabel;
+      submit.innerHTML = submitLabel;
+      if (selected) $$('[data-date-label]', submit).forEach((el) => { el.textContent = selected.label; });
     }
   });
 })();
