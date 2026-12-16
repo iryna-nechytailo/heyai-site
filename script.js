@@ -271,12 +271,65 @@
     timeZone: 'Europe/Chisinau', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false
   }).format(new Date()).replace('T', ' ');
 
+  const meetings = site.meetings || {};
+  const skip = new Set(meetings.skip || []);
+  const isPast = (iso) => `${iso} ${eventEnd}` <= nowInChisinau;
+  const eventsBox = $('.events');
+
+  // Встречи, которых не будет, убираем вместе с карточкой
+  $$('.event[data-date]', eventsBox).forEach((card) => { if (skip.has(card.dataset.date)) card.remove(); });
+
+  /* Каждый вторник после последней карточки добавляем новую, пока впереди не наберётся meetings.upcoming встреч.
+     Образец берём из последней будущей карточки в разметке, цвета идут по кругу: фиолетовая, оранжевая, синяя. */
+  const template = $$('.event[data-date]:not(.is-past)', eventsBox).at(-1);
+  if (meetings.weekly !== false && template) {
+    const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+    const COLORS = ['purple', 'orange', 'blue'];
+    const sample = template.cloneNode(true);
+    const cards = $$('.event[data-date]', eventsBox);
+    const WEEK = 7 * 864e5;
+    const colorOf = (card) => COLORS.indexOf(card.className.match(/event--(purple|orange|blue)/)?.[1]);
+    const toDay = (iso) => new Date(`${iso}T00:00:00Z`);
+    const today = toDay(nowInChisinau.slice(0, 10));
+    const last = toDay(cards.map((card) => card.dataset.date).sort().at(-1));
+    // Цвет зависит только от числа недель после последней карточки, поэтому у каждой даты он постоянный
+    const lastColor = Math.max(0, colorOf(cards.findLast((card) => colorOf(card) >= 0) || template));
+    function makeCard(day) {
+      const iso = day.toISOString().slice(0, 10);
+      const label = `${day.getUTCDate()} ${MONTHS[day.getUTCMonth()]}`;
+      const card = sample.cloneNode(true);
+      card.className = `event event--${COLORS[(lastColor + Math.round((day - last) / WEEK)) % COLORS.length]}`;
+      card.dataset.date = iso;
+      card.setAttribute('aria-label', `Встреча ${label}`);
+      $('.event__date', card).textContent = label;
+      $('[data-weekday]', card).textContent = 'вторник';
+      const cta = $('[data-signup-date]', card);
+      cta.dataset.signupDate = iso;
+      cta.lastChild.textContent = `Записаться на ${label}`;
+      return card;
+    }
+    // Если последняя карточка давно прошла, начинаем с прошлой недели: так найдём и последний прошедший вторник
+    const day = new Date(Math.max(last, today - 8 * 864e5));
+    let ahead = cards.filter((card) => !isPast(card.dataset.date)).length;
+    let lastPastDay = null;
+    for (let guard = 0; ahead < (meetings.upcoming || 3) && guard < 60; guard++) {
+      do day.setUTCDate(day.getUTCDate() + 1); while (day.getUTCDay() !== 2);
+      const iso = day.toISOString().slice(0, 10);
+      if (skip.has(iso)) continue;
+      // Прошедший автоматический вторник нужен только для серой полосы, оставляем самый поздний
+      if (isPast(iso)) { lastPastDay = new Date(day); continue; }
+      if (lastPastDay) { eventsBox.append(makeCard(lastPastDay)); lastPastDay = null; }
+      eventsBox.append(makeCard(day));
+      ahead++;
+    }
+  }
+
   const events = $$('.event[data-date]').map((card) => ({
     card,
     iso: card.dataset.date,
     label: $('.event__date', card).textContent.trim(),
     weekday: $('[data-weekday]', card)?.textContent.trim() || '',
-    past: `${card.dataset.date} ${eventEnd}` <= nowInChisinau
+    past: isPast(card.dataset.date)
   }));
 
   // Прошедшая карточка сворачивается в серую полосу: дата, благодарность и штамп
@@ -289,10 +342,12 @@
     const stamp = Object.assign(document.createElement('p'), { className: 'event__stamp', textContent: 'Прошла' });
     card.replaceChildren($('.event__date', card), done, stamp);
   }
+  // Серой полосой показываем одну прошедшую встречу: выбранную в meetings.lastPast, иначе последнюю
   const pastEvents = events.filter((event) => event.past);
-  pastEvents.forEach((event, i) => {
+  const shownPast = pastEvents.find((event) => event.iso === meetings.lastPast) || pastEvents.at(-1);
+  pastEvents.forEach((event) => {
     markPast(event);
-    event.card.hidden = i < pastEvents.length - 1;
+    event.card.hidden = event !== shownPast;
   });
 
   const upcoming = events.filter((event) => !event.past);

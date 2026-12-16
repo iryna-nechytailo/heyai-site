@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>heyai.run: живые встречи про ИИ в Кишинёве</title>
-<meta name="description" content="Офлайн-встречи по AI-грамотности в Кишинёве: 15 декабря, 4 и 12 января в 18:30, Totem Coworking, 450 лей.">
+<meta name="description" content="Офлайн-встречи по AI-грамотности в Кишинёве по вторникам в 18:30, Totem Coworking, 450 лей.">
 <link rel="canonical" href="https://heyai.run/">
 <!-- Превью ссылки в Telegram, WhatsApp, Viber, LinkedIn, Facebook и других. Картинка: assets/og-image.png, исходник в _og/.
      Мессенджеры запоминают превью надолго: после замены картинки увеличьте число ?v= у og:image и twitter:image. -->
@@ -13,18 +13,18 @@
 <meta property="og:locale" content="ru_RU">
 <meta property="og:url" content="https://heyai.run/">
 <meta property="og:title" content="Живые встречи про ИИ в Кишинёве">
-<meta property="og:description" content="Офлайн-встречи в Кишинёве: 15 декабря, 4 и 12 января в 18:30, Totem Coworking. За один вечер разберём реальные задачи и ответим на ваши вопросы про ИИ.">
-<meta property="og:image" content="https://heyai.run/assets/og-image.png?v=4">
-<meta property="og:image:secure_url" content="https://heyai.run/assets/og-image.png?v=4">
+<meta property="og:description" content="Офлайн-встречи в Кишинёве по вторникам в 18:30, Totem Coworking. За один вечер разберём реальные задачи и ответим на ваши вопросы про ИИ.">
+<meta property="og:image" content="https://heyai.run/assets/og-image.png?v=5">
+<meta property="og:image:secure_url" content="https://heyai.run/assets/og-image.png?v=5">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="heyai.run: живые встречи про ИИ в Кишинёве, 15 декабря, 4 и 12 января в 18:30, Totem Coworking, 450 лей">
+<meta property="og:image:alt" content="heyai.run: живые встречи про ИИ в Кишинёве, 4, 12 и 19 января в 18:30, Totem Coworking, 450 лей">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Живые встречи про ИИ в Кишинёве">
-<meta name="twitter:description" content="Офлайн-встречи в Кишинёве: 15 декабря, 4 и 12 января в 18:30, Totem Coworking. За один вечер разберём реальные задачи и ответим на ваши вопросы про ИИ.">
-<meta name="twitter:image" content="https://heyai.run/assets/og-image.png?v=4">
-<meta name="twitter:image:alt" content="heyai.run: живые встречи про ИИ в Кишинёве, 15 декабря, 4 и 12 января в 18:30, Totem Coworking, 450 лей">
+<meta name="twitter:description" content="Офлайн-встречи в Кишинёве по вторникам в 18:30, Totem Coworking. За один вечер разберём реальные задачи и ответим на ваши вопросы про ИИ.">
+<meta name="twitter:image" content="https://heyai.run/assets/og-image.png?v=5">
+<meta name="twitter:image:alt" content="heyai.run: живые встречи про ИИ в Кишинёве, 4, 12 и 19 января в 18:30, Totem Coworking, 450 лей">
 <meta name="theme-color" content="#F1EFEF">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23AF39FD' d='M12 2 L19 5 L22 12 L19 19 L12 22 L5 19 L2 12 L5 5 Z'/></svg>">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -32,7 +32,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500&family=Onest:wght@400;500;600;700&display=swap">
 <!-- Число после ?v= увеличиваем при каждой правке, чтобы браузер не показывал старую версию -->
-<link rel="stylesheet" href="styles.css?v=67">
+<link rel="stylesheet" href="styles.css?v=68">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -102,7 +102,9 @@
     <div class="wrap" id="dates">
       <h2 class="sr-only">Даты встреч</h2>
       <!-- Карточки дат. Чтобы добавить дату, скопируйте карточку и поменяйте data-date (ГГГГ-ММ-ДД), дату в двух местах,
-           день недели и цвет: event--orange, event--purple или event--blue. Карточки будущих встреч лучше держать по три в ряду.
+           день недели и цвет: event--orange, event--purple или event--blue.
+           После последней карточки script.js сам добавляет встречи каждый вторник, чтобы впереди всегда было три
+           (настройки meetings в config.js: выключить, пропустить дату, выбрать прошедшую встречу для серой полосы).
            Прошедшую дату script.js сам сворачивает в серую полосу после 21:30 по Кишинёву.
            Из прошедших на странице остаётся только последняя. Форма записи показывает только будущие даты. -->
       <div class="events">
@@ -147,6 +149,18 @@
             </div>
           </div>
           <a class="btn btn--big btn--run event__cta" href="#signup" data-signup-date="2027-01-12"><span class="btn__run" aria-hidden="true"><i></i><i></i><i></i></span>Записаться на&nbsp;12 января</a>
+        </article>
+        <article class="event event--purple" data-date="2027-01-19" aria-label="Встреча 19 января">
+          <p class="event__kind">Офлайн-встреча</p>
+          <h3 class="event__date">19 января</h3>
+          <div class="event__art">
+            <div class="toys">
+              <div class="toy toy--play" aria-hidden="true"><svg><use href="#shape-life"/></svg></div>
+              <p class="toy toy--time"><svg aria-hidden="true"><use href="#shape-work"/></svg><span><b>18:30</b> <em class="toy__day" data-weekday>вторник</em></span></p>
+              <p class="toy toy--price"><svg aria-hidden="true"><use href="#shape-business"/></svg><span><b>450</b> лей</span></p>
+            </div>
+          </div>
+          <a class="btn btn--big btn--run event__cta" href="#signup" data-signup-date="2027-01-19"><span class="btn__run" aria-hidden="true"><i></i><i></i><i></i></span>Записаться на&nbsp;19 января</a>
         </article>
       </div>
 
@@ -405,7 +419,7 @@
 
 <div class="toast" role="status" aria-live="polite" data-toast></div>
 
-<script src="config.js?v=67"></script>
-<script src="script.js?v=67"></script>
+<script src="config.js?v=68"></script>
+<script src="script.js?v=68"></script>
 </body>
 </html>
