@@ -14,6 +14,26 @@
     toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 4500);
   }
 
+  /* Google Analytics 4. Загружаем, только если в config.js есть идентификатор и сайт открыт на heyai.run.
+     На локальной копии события только пишем в консоль, чтобы не смешивать свои проверки с посетителями.
+     Личные данные из формы (имя, контакт, ответы) не отправляем никогда. */
+  const isLive = /(^|\.)heyai\.run$/.test(location.hostname);
+  const gaId = (site.ga4 || '').trim();
+  if (gaId && isLive) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function gtag() { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', gaId);
+    const tag = document.createElement('script');
+    tag.async = true;
+    tag.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
+    document.head.append(tag);
+  }
+  function track(name, params = {}) {
+    if (gaId && isLive && window.gtag) window.gtag('event', name, params);
+    else console.info('[analytics]', name, params);
+  }
+
   /* Ссылки на Telegram, WhatsApp и Instagram из config.js. Кнопку без ссылки не показываем */
   $$('[data-contact]').forEach((el) => {
     const url = site[el.dataset.contact];
@@ -22,6 +42,7 @@
     el.href = url;
     el.target = '_blank';
     el.rel = 'noopener';
+    el.addEventListener('click', () => track('contact_click', { channel: el.dataset.contact, place: el.closest('header') ? 'menu' : el.closest('footer') ? 'footer' : 'signup' }));
   });
 
   /* Портреты из config.js. Пока пути нет, остаётся фигура с буквой */
@@ -427,6 +448,7 @@
       link.target = '_blank';
       link.rel = 'noopener';
       link.textContent = label;
+      link.addEventListener('click', () => track('contact_click', { channel: label.includes('WhatsApp') ? 'whatsapp' : 'telegram', place: 'form_fallback' }));
       return link;
     };
 
@@ -470,7 +492,10 @@
     if (invalid.length) { invalid[0].focus(); return; }
 
     if (!site.formEndpoint) {
-      if (site.telegram) signUpInTelegram();
+      if (site.telegram) {
+        signUpInTelegram();
+        track('generate_lead', { method: 'telegram', meeting_date: selected.iso });
+      }
       else showStatus('Онлайн-запись пока закрыта. Заявка не отправлена.');
       return;
     }
@@ -484,6 +509,7 @@
         body: JSON.stringify(Object.fromEntries(new FormData(form)))
       });
       if (!response.ok) throw new Error(String(response.status));
+      track('generate_lead', { method: 'form', meeting_date: selected.iso });
       form.reset();
       showStatus('Заявка отправлена. Мы напишем вам, чтобы подтвердить запись.');
     } catch {
