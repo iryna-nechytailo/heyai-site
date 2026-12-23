@@ -124,7 +124,7 @@ h4 { font-size: var(--t-card); line-height: 1.2; letter-spacing: -0.02em; }
 .together__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); align-items: center; gap: clamp(32px, 5svh, 64px) clamp(24px, 5vw, 80px); }
 .together h2 { max-width: 11em; }
 .circle { position: relative; width: 100%; max-width: min(400px, 42svh); aspect-ratio: 1; justify-self: end; }
-.circle svg { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); translate: -50% -50%; rotate: var(--r); transition: left 1200ms var(--spring) calc(var(--n) * 60ms), top 1200ms var(--spring) calc(var(--n) * 60ms), rotate 1200ms var(--ease-out) calc(var(--n) * 60ms); }
+.circle svg { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); translate: -50% -50%; rotate: var(--r); transition: left 1200ms var(--spring) calc(var(--n) * 60ms), top 1200ms var(--spring) calc(var(--n) * 60ms), rotate 1200ms var(--ease-out) calc(var(--n) * 60ms), scale 1200ms var(--spring) calc(var(--n) * 60ms); }
 .circle__life { fill: var(--blue); }
 .circle__work { fill: var(--orange); }
 .circle__business { fill: var(--purple); }
@@ -449,7 +449,7 @@ html:not(.js) .subnav { position: static; }
   .track__cta .btn, .half .btn { width: 100%; }
   .track__cta p { margin-top: 12px; text-align: center; }
   .circle { max-width: 260px; justify-self: center; }
-  .js .circle:not(.is-in) svg { left: calc(var(--x) + var(--fx) * 0.2); top: calc(var(--y) + var(--fy) * 0.1); }
+  .js .circle:not(.is-in) svg { left: calc(var(--x) + var(--fx) * 0.36); top: calc(var(--y) + var(--fy) * 0.14); scale: 0.55; }
   .together__list { gap: 24px; }
 }
 

@@ -39,11 +39,12 @@
     ask();
   }
   // Чёрная секция: фигуры сходятся в круг, когда он появляется на экране
+  const GATHER_AT = 0.75;
   const gather = new IntersectionObserver((entries) => entries.forEach((entry) => {
-    if (!entry.isIntersecting) return;
-    entry.target.classList.add('is-in');
-    gather.unobserve(entry.target);
-  }), { threshold: 0.45 });
+    // Фигуры собираются, когда круг почти целиком на экране, и расходятся, когда он ушёл из вида: вернулись, увидели снова
+    if (entry.intersectionRatio >= GATHER_AT) entry.target.classList.add('is-in');
+    else if (!entry.isIntersecting) entry.target.classList.remove('is-in');
+  }), { threshold: [0, GATHER_AT] });
   $$('.circle').forEach((group) => gather.observe(group));
   // Текущий раздел в строке под шапкой воркшопа
   const links = new Map($$('.subnav a').map((a) => [a.hash.slice(1), a]));
