@@ -1,0 +1,74 @@
+/* Страница подарка. Общие стили в /base.css */
+
+.gift-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: 16px clamp(24px, 4vw, 64px); padding-block: clamp(16px, 3vw, 40px) clamp(24px, 3.5vw, 48px); }
+.gift-head__lead { max-width: 30em; padding-bottom: 0.3em; }
+
+/* Компьютер: слева шаги, справа открытка, которая стоит на месте, пока человек заполняет шаги */
+.gift { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; gap: var(--gap) clamp(24px, 4vw, 64px); padding-bottom: var(--section); }
+.gift__preview { grid-column: 2; grid-row: 1 / span 4; position: sticky; top: calc(var(--header-h) + 8px); }
+.gift__preview canvas { width: 100%; max-width: calc((100svh - var(--header-h) - 32px) / 1.4144); height: auto; aspect-ratio: 1800 / 2546; margin-inline: auto; border-radius: var(--r-card); }
+.step { grid-column: 1; }
+
+.step__title { display: flex; align-items: baseline; gap: 12px; margin: 0; font-size: var(--t-title); font-weight: 500; line-height: 1.12; letter-spacing: -0.03em; }
+.field > .step__title { margin-bottom: 24px; font-size: var(--t-title); line-height: 1.12; }
+.step__n { color: var(--ink-soft); font-size: var(--t-small); letter-spacing: 0; }
+.step__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.step__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 32px; }
+.step__pair .field { align-content: start; }
+
+/* Оформления: маленькие настоящие открытки */
+.designs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.design { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.design input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.design canvas { width: 100%; height: auto; aspect-ratio: 1800 / 2546; border-radius: var(--r-small); outline: 1px solid var(--line); outline-offset: -1px; transition: transform var(--d-press) var(--ease-out); }
+.design:active canvas { transform: scale(0.97); }
+.design > span { justify-self: center; padding: 4px 12px; border-radius: 999px; font-size: 1rem; line-height: 1.4; transition: background-color var(--d-fast) ease, color var(--d-fast) ease; }
+.design:has(:checked) canvas { outline: 3px solid var(--ink); outline-offset: 3px; }
+.design:has(:checked) > span { background: var(--ink); color: #fff; }
+.design:has(:focus-visible) canvas { outline: 3px solid var(--blue); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .design:hover canvas { outline-color: var(--ink); } }
+
+.gift-text { display: block; width: 100%; min-height: 148px; padding: 12px 16px; border: 1px solid var(--field-line); border-radius: var(--r-small); background: var(--surface); color: var(--ink); caret-color: var(--blue); font: 400 1.125rem/1.5 var(--font); resize: vertical; field-sizing: content; transition: border-color var(--d-fast) ease; }
+.gift-text:focus-visible { border-radius: var(--r-small); outline: 2px solid var(--blue); outline-offset: 0; }
+.field > .field__legend { margin-bottom: 0; }
+
+.gift-terms { display: grid; gap: 4px; padding: 16px 20px; border-radius: var(--r-control); background: var(--peach); color: var(--peach-ink); line-height: 1.45; }
+.save { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.step--save .link { justify-self: start; }
+
+.gift-plain { display: grid; gap: 16px; max-width: 44rem; margin-bottom: var(--section); }
+.gift-plain h2 { font-size: var(--t-title); line-height: 1.12; letter-spacing: -0.03em; }
+.gift-plain__links { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.mini { display: none; }
+
+@media (max-width: 960px) {
+  .header { position: static; }
+  html { scroll-padding-top: 128px; }
+  .gift-head { grid-template-columns: minmax(0, 1fr); }
+  .gift { grid-template-columns: minmax(0, 1fr); }
+  .gift > * { grid-column: 1; grid-row: auto; }
+  .gift__preview { position: static; order: 2; padding-block: 8px; }
+  .gift__preview canvas { max-width: min(100%, 420px); }
+  .step--design { order: 1; }
+  .step--words { order: 3; }
+  .step--contact { order: 4; }
+  .step--save { order: 6; }
+  /* Готовая открытка встаёт перед кнопками сохранения */
+  .gift.is-ready .gift__preview { order: 5; }
+
+  .mini { position: fixed; z-index: 15; inset: 8px 8px auto; display: flex; align-items: center; gap: 16px; padding: 8px 16px 8px 8px; border: 1px solid var(--line); border-radius: var(--r-big); background: var(--surface); opacity: 0; visibility: hidden; transform: translateY(-24px); transition: opacity 200ms ease, transform 200ms var(--ease-out), visibility 0s 200ms; }
+  .mini.is-visible { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .mini__card { width: 68px; height: 96px; flex: none; border-radius: 8px; }
+  .mini p { flex: 1; color: var(--ink-soft); font-size: 1rem; line-height: 1.35; }
+}
+@media (max-width: 640px) {
+  .designs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .design > span { padding: 4px 6px; font-size: var(--t-small); }
+  .step__pair, .save { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .design:active canvas { transform: none; }
+  .mini { transform: none; transition-property: opacity, visibility; }
+}

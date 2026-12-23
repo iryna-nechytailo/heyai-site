@@ -1,51 +1,59 @@
+/* heyai.run, v5: поведение главной и лендинга воркшопа (/workshop/). Общая основа (аналитика, контакты, меню, логотип, отправка заявок) лежит в base.js. */
 (() => {
-  const site = window.SITE || {};
-  const $ = (sel, root = document) => root.querySelector(sel);
-  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const H = window.HeyAI;
+  const { site, $, $$, isLocal, reduceMotion, track, modes, clamp, toPath, mixPoints, mixColor, easeInOut } = H;
+  const smooth = () => (reduceMotion.matches ? 'auto' : 'smooth');
 
-  /* Короткое сообщение внизу экрана */
-  const toast = $('[data-toast]');
-  let toastTimer;
-  function showToast(text) {
-    toast.textContent = text;
-    toast.classList.add('is-visible');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 4500);
+  /* ---------- Мелочи страницы ---------- */
+  const isHome = !document.querySelector('.hero--workshop');
+  // Старые ссылки на разделы, которые переехали на страницу воркшопа
+  if (isHome && ['#program', '#faq'].includes(location.hash)) location.replace(`/workshop/${location.search}${location.hash}`);
+  // Логотип и «Главная» в меню: на главной просто поднимают наверх, с воркшопа ведут на главную
+  $$('.header .logo, .nav__links > a[href="/"]').forEach((el) => el.addEventListener('click', (event) => {
+    if (!isHome || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    H.setMenu(false);
+    window.scrollTo({ top: 0, behavior: smooth() });
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  }));
+  // Первый экран главной: фигуры сдвигаются за курсором, а при прокрутке плавно расходятся к краям
+  // и держат кадр, пока не появятся карточки
+  const stage = $('.hero--home');
+  if (stage) {
+    let frame = 0;
+    const pos = { mx: 0, my: 0 };
+    const paint = () => {
+      frame = 0;
+      stage.style.setProperty('--mx', pos.mx.toFixed(3));
+      stage.style.setProperty('--my', pos.my.toFixed(3));
+      stage.style.setProperty('--out', clamp((window.scrollY - 8) / (window.innerHeight * 0.9)).toFixed(3));
+    };
+    const ask = () => { frame ||= requestAnimationFrame(paint); };
+    stage.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse' || reduceMotion.matches) return;
+      pos.mx = (event.clientX / window.innerWidth) * 2 - 1;
+      pos.my = (event.clientY / window.innerHeight) * 2 - 1;
+      ask();
+    });
+    window.addEventListener('scroll', ask, { passive: true });
+    ask();
   }
-
-  /* Google Analytics 4. Загружаем, только если в config.js есть идентификатор и сайт открыт на heyai.run.
-     На локальной копии события только пишем в консоль, чтобы не смешивать свои проверки с посетителями.
-     Личные данные из формы (имя, контакт, ответы) не отправляем никогда. */
-  const isLive = /(^|\.)heyai\.run$/.test(location.hostname);
-  const gaId = (site.ga4 || '').trim();
-  if (gaId && isLive) {
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = function gtag() { window.dataLayer.push(arguments); };
-    window.gtag('js', new Date());
-    window.gtag('config', gaId);
-    const tag = document.createElement('script');
-    tag.async = true;
-    tag.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
-    document.head.append(tag);
-  }
-  function track(name, params = {}) {
-    if (gaId && isLive && window.gtag) window.gtag('event', name, params);
-    else console.info('[analytics]', name, params);
-  }
-
-  /* Ссылки на Telegram, WhatsApp и Instagram из config.js. Кнопку без ссылки не показываем */
-  $$('[data-contact]').forEach((el) => {
-    const url = site[el.dataset.contact];
-    el.hidden = !url;
-    if (!url) return;
-    el.href = url;
-    el.target = '_blank';
-    el.rel = 'noopener';
-    el.addEventListener('click', () => track('contact_click', { channel: el.dataset.contact, place: el.closest('header') ? 'menu' : el.closest('footer') ? 'footer' : 'signup' }));
-  });
-
-  /* Портреты из config.js. Пока пути нет, остаётся фигура с буквой */
+  // Чёрная секция: фигуры сходятся в круг, когда он появляется на экране
+  const gather = new IntersectionObserver((entries) => entries.forEach((entry) => {
+    if (!entry.isIntersecting) return;
+    entry.target.classList.add('is-in');
+    gather.unobserve(entry.target);
+  }), { threshold: 0.45 });
+  $$('.circle').forEach((group) => gather.observe(group));
+  // Текущий раздел в строке под шапкой воркшопа
+  const links = new Map($$('.subnav a').map((a) => [a.hash.slice(1), a]));
+  const spy = new IntersectionObserver((entries) => entries.forEach((entry) => {
+    const link = links.get(entry.target.id);
+    if (entry.isIntersecting) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
+  }), { rootMargin: '-45% 0px -54% 0px' });
+  links.forEach((_, id) => spy.observe(document.getElementById(id)));
+  // Портреты из config.js. Пока пути нет, остаётся фигура с буквой
   $$('[data-photo]').forEach((slot) => {
     const src = (site.photos || {})[slot.dataset.photo];
     if (!src) return;
@@ -54,148 +62,293 @@
     img.onload = () => slot.replaceChildren(img);
     img.src = src;
   });
-
-  /* Меню на телефоне */
-  const toggle = $('.nav__toggle');
-  const nav = $('.nav');
-  function setMenu(open) {
-    nav.classList.toggle('is-open', open);
-    toggle.setAttribute('aria-expanded', String(open));
-  }
-  toggle.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')));
-  $('.nav__links').addEventListener('click', (event) => { if (event.target.closest('a')) setMenu(false); });
-  document.addEventListener('click', (event) => { if (!nav.contains(event.target)) setMenu(false); });
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && nav.classList.contains('is-open')) { setMenu(false); toggle.focus(); }
+  // Ответы из config.js. Вопрос без ответа не показываем
+  $$('[data-faq]').forEach((el) => {
+    const answer = ((site.faq || {})[el.dataset.faq] || '').trim();
+    if (answer) el.textContent = answer;
+    el.closest('details').hidden = !answer;
   });
+  // Какая карточка аудитории привела человека дальше
+  $$('[data-audience] a').forEach((a) => a.addEventListener('click', () => track('audience_select', {
+    audience: a.closest('[data-audience]').dataset.audience, target: a.dataset.topic || 'workshop'
+  })));
 
-  /* Логотип ведёт наверх без «#top» в адресе. Если страницу открыли по ссылке с #top, тоже убираем его */
-  const cleanUrl = () => history.replaceState(null, '', location.pathname + location.search);
-  if (location.hash === '#top') cleanUrl();
-  $$('a[href="#top"]').forEach((a) => a.addEventListener('click', (event) => {
-    event.preventDefault();
-    setMenu(false);
-    window.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
-    if (location.hash) cleanUrl();
-  }));
+  /* ---------- Даты ----------
+     У каждой даты своя карточка в index.html (data-date в виде ГГГГ-ММ-ДД). Встреча прошла, если по Кишинёву уже позже
+     её окончания (eventEnd в config.js): карточка исчезает отовсюду. Выбранная дата общая для заголовка, формы и заявки. */
+  const eventEnd = site.eventEnd || '21:30';
+  // Сейчас по Кишинёву в виде «2026-12-10 20:15», так сравнение не зависит от часового пояса посетителя
+  const nowInChisinau = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Europe/Chisinau', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false
+  }).format(new Date()).replace('T', ' ');
+  const meetings = site.meetings || {};
+  const skip = new Set(meetings.skip || []);
+  const isPast = (iso) => `${iso} ${eventEnd}` <= nowInChisinau;
+  const eventsBox = $('.events');
 
-  /* Текущий раздел в меню */
-  const links = new Map($$('.nav__links > a[href^="#"]').map((a) => [a.hash.slice(1), a]));
-  const spy = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      const link = links.get(entry.target.id);
-      if (entry.isIntersecting) link.setAttribute('aria-current', 'true');
-      else link.removeAttribute('aria-current');
-    });
-  }, { rootMargin: '-45% 0px -54% 0px' });
-  links.forEach((_, id) => spy.observe(document.getElementById(id)));
-
-  /* Логотип. Фигуры, цвета и движение один в один из src/App.tsx (слой Figma 75:4320), изменён только ритм смены.
-     Состояние общее: логотипы, фигуры в двух заголовках и кнопка формы всегда показывают один и тот же вариант.
-     Эти же фигуры и цвета использует блок с тезисами. */
-  const modes = [
-    { label: 'for business', color: '#AF39FD', points: [[12, 2], [19, 5], [22, 12], [19, 19], [12, 22], [5, 19], [2, 12], [5, 5]] },
-    { label: 'for work', color: '#F96800', points: [[3, 3], [12, 3], [21, 3], [21, 12], [21, 21], [12, 21], [3, 21], [3, 12]] },
-    { label: 'for life', color: '#1F87FC', points: [[4, 3], [12, 7], [20, 11], [20, 13], [12, 17], [4, 21], [4, 12], [4, 8]] }
-  ];
-  const REPEAT_DELAY = 2600;
-  const MORPH_TIME = 400;
-  const PHRASE_TIME = 440;
-  // В исходнике фигура подпрыгивает на 8px при логотипе 556px. Здесь прыжок задан в процентах от её размера
-  const LIFT_PERCENT = (-8 / (556 * 0.0428)) * 100;
-
-  const logos = $$('[data-logo]').map((el) => ({ el, phrases: $('.phrase-window', el) }));
-  const modeShapes = $$('.mode-shape, [data-follow-mode]').map((svg) => ({ svg, path: $('path', svg) }));
-  // Кнопка формы берёт цвет по номеру варианта, сами цвета описаны в styles.css
-  const modeColored = $$('[data-mode-color]');
-
-  const toPath = (points) => `${points.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x} ${y}`).join(' ')} Z`;
-  const hexToRgb = (hex) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
-  const interpolateColor = (from, to, progress) => {
-    const end = hexToRgb(to);
-    return `rgb(${hexToRgb(from).map((c, i) => Math.round(c + (end[i] - c) * progress)).join(' ')})`;
-  };
-  const interpolatePoints = (from, to, progress) => from.map(([x, y], i) => [
-    x + (to[i][0] - x) * progress,
-    y + (to[i][1] - y) * progress
-  ]);
-  const easeInOut = (v) => (v < 0.5 ? 4 * v ** 3 : 1 - (-2 * v + 2) ** 3 / 2);
-
-  let modeIndex = 0;
-  let morphFrame = null;
-  let phraseTimer = null;
-  let repeatingCycle;
-
-  function setLogoShape(d, color, lift) {
-    modeShapes.forEach(({ svg, path }) => {
-      path.setAttribute('d', d);
-      path.setAttribute('fill', color);
-      svg.style.transform = `translateY(${lift * LIFT_PERCENT}%)`;
-    });
-  }
-  function makePhrase(mode, className) {
-    const span = document.createElement('span');
-    span.className = className;
-    span.style.color = mode.color;
-    span.textContent = mode.label;
-    return span;
-  }
-
-  function advanceLogo() {
-    const from = modes[modeIndex];
-    modeIndex = (modeIndex + 1) % modes.length;
-    const next = modes[modeIndex];
-
-    cancelAnimationFrame(morphFrame);
-    clearTimeout(phraseTimer);
-    modeColored.forEach((el) => { el.dataset.mode = modeIndex; });
-    logos.forEach(({ el }) => {
-      if ('logoLabel' in el.dataset) el.setAttribute('aria-label', `heyai.run, AI School ${next.label}. Показать следующий вариант`);
-    });
-
-    if (reduceMotion.matches) {
-      setLogoShape(toPath(next.points), next.color, 0);
-      logos.forEach(({ phrases }) => phrases.replaceChildren(makePhrase(next, 'phrase')));
-      return;
-    }
-
-    logos.forEach(({ phrases }) => {
-      phrases.replaceChildren(makePhrase(from, 'phrase phrase-out'), makePhrase(next, 'phrase phrase-in'));
-    });
-
-    const startedAt = performance.now();
-    const animate = (now) => {
-      // Время кадра бывает чуть раньше startedAt, поэтому прогресс не опускаем ниже нуля
-      const raw = Math.max(0, Math.min((now - startedAt) / MORPH_TIME, 1));
-      const progress = easeInOut(raw);
-      setLogoShape(
-        toPath(interpolatePoints(from.points, next.points, progress)),
-        interpolateColor(from.color, next.color, progress),
-        Math.sin(raw * Math.PI)
-      );
-      if (raw < 1) morphFrame = requestAnimationFrame(animate);
+  /* Каждый вторник после последней карточки добавляем новую, пока впереди не наберётся meetings.upcoming встреч.
+     Цвета идут по кругу: фиолетовая, оранжевая, синяя. */
+  const COLORS = ['purple', 'orange', 'blue'];
+  const colorOf = (card) => COLORS.indexOf(card.className.match(/event--(purple|orange|blue)/)?.[1]);
+  const cards = $$('.event[data-date]', eventsBox);
+  const sample = cards.at(-1);
+  if (meetings.weekly !== false && sample) {
+    const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+    const WEEK = 7 * 864e5;
+    const toDay = (iso) => new Date(`${iso}T00:00:00Z`);
+    const last = toDay(cards.map((card) => card.dataset.date).sort().at(-1));
+    // Цвет зависит только от числа недель после последней карточки, поэтому у каждой даты он постоянный
+    const lastColor = Math.max(0, colorOf(sample));
+    const makeCard = (day) => {
+      const iso = day.toISOString().slice(0, 10);
+      const label = `${day.getUTCDate()} ${MONTHS[day.getUTCMonth()]}`;
+      const card = sample.cloneNode(true);
+      card.className = `event event--${COLORS[(lastColor + Math.round((day - last) / WEEK)) % COLORS.length]}`;
+      card.dataset.date = iso;
+      card.setAttribute('aria-label', `Воркшоп ${label}`);
+      $('.event__date', card).textContent = label;
+      $('[data-weekday]', card).textContent = 'вторник';
+      $('[data-signup-date]', card).dataset.signupDate = iso;
+      $('[data-cta-date]', card).textContent = label;
+      return card;
     };
-    morphFrame = requestAnimationFrame(animate);
+    // Если последняя карточка давно прошла, начинаем со вчерашнего дня
+    const day = new Date(Math.max(last, toDay(nowInChisinau.slice(0, 10)) - 864e5));
+    let ahead = cards.filter((card) => !isPast(card.dataset.date) && !skip.has(card.dataset.date)).length;
+    for (let guard = 0; ahead < (meetings.upcoming || 3) && guard < 60; guard++) {
+      do day.setUTCDate(day.getUTCDate() + 1); while (day.getUTCDay() !== 2);
+      const iso = day.toISOString().slice(0, 10);
+      if (skip.has(iso) || isPast(iso)) continue;
+      eventsBox.append(makeCard(day));
+      ahead++;
+    }
+  }
+  $$('.event[data-date]', eventsBox).forEach((card) => { if (skip.has(card.dataset.date) || isPast(card.dataset.date)) card.remove(); });
 
-    phraseTimer = setTimeout(() => {
-      logos.forEach(({ phrases }) => phrases.replaceChildren(makePhrase(next, 'phrase')));
-    }, PHRASE_TIME);
+  const upcoming = $$('.event[data-date]', eventsBox).map((card) => ({
+    iso: card.dataset.date,
+    label: $('.event__date', card).textContent.trim(),
+    weekday: $('[data-weekday]', card).textContent.trim(),
+    color: COLORS[Math.max(0, colorOf(card))]
+  })).sort((a, b) => a.iso.localeCompare(b.iso));
+
+  // Ближайшая дата в полосе фактов на главной. Когда дат нет, карточки прячем, а кнопки записи ведут к сообщению
+  const next = upcoming[0];
+  $$('[data-next-date]').forEach((el) => { el.textContent = next ? next.label : 'Скоро'; });
+  if (!next) {
+    $$('[data-next-note]').forEach((el) => { el.textContent = 'Напишите нам, и мы сообщим новую дату'; });
+    $$('[data-topic="workshop"]').forEach((el) => { el.dataset.topic = 'question'; });
+    $('#dates').hidden = true;
   }
 
-  // Смена каждые 2600 мс, клик запускает отсчёт заново. В исходнике был ещё отдельный таймер на 2200 мс,
-  // из-за него один вариант мелькал на 0,4 с, поэтому ритм выровнен
-  function startLogoCycle() {
-    clearInterval(repeatingCycle);
-    repeatingCycle = setInterval(advanceLogo, REPEAT_DELAY);
+  /* ---------- Отзывы из config.js ----------
+     Показываем только записи с текстом, именем и consent: true. Если их нет, блок на heyai.run скрыт,
+     а на локальной копии после них видны примеры оформления из _local/reviews-sample.js. */
+  const reviewsBox = $('[data-reviews]');
+  const allReviews = Array.isArray(site.reviews) ? site.reviews : [];
+  const filled = (value) => typeof value === 'string' && value.trim() !== '';
+  const publishable = (review) => filled(review.text) && filled(review.name) && review.consent === true;
+  function make(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined) el.textContent = text;
+    return el;
   }
-  logos.forEach(({ el }) => el.addEventListener('click', () => {
-    startLogoCycle();
-    advanceLogo();
-  }));
-  startLogoCycle();
+  const FACES = ['business', 'life', 'work'];
+  // Карусель замкнута: последняя карточка не должна совпасть по цвету с первой
+  let total = 0;
+  const shapeOf = (i) => (i > 0 && i === total - 1 && total % 3 === 1 ? 'life' : FACES[i % FACES.length]);
+  const shape = (name, fill = '') => `<svg aria-hidden="true"${fill}><use href="#shape-${name}"/></svg>`;
+  function face(name, photo, i) {
+    const box = make('div', 'review__face');
+    box.setAttribute('aria-hidden', 'true');
+    box.innerHTML = `${shape(shapeOf(i))}<span></span>`;
+    $('span', box).textContent = name.trim().charAt(0).toUpperCase();
+    if (filled(photo)) {
+      const img = new Image();
+      img.alt = '';
+      img.onload = () => box.replaceChildren(img);
+      img.src = photo;
+    }
+    return box;
+  }
+  // Слова между двойными звёздочками (**так**) выделяем маркером
+  function markedText(el, text) {
+    text.split('**').forEach((part, i) => { if (part) el.append(i % 2 ? make('mark', '', part) : part); });
+    return el;
+  }
+  function reviewCard(review, i, id) {
+    const card = make('li', `review review--${shapeOf(i)}`);
+    const quote = markedText(make('blockquote', 'review__text'), review.text.trim());
+    quote.id = `review-${id}`;
+    const person = make('div', 'review__person');
+    const about = make('div');
+    about.append(make('p', 'review__name', review.name));
+    if (filled(review.occupation)) about.append(make('p', 'review__job', review.occupation));
+    person.append(face(review.name, review.photo, i), about);
+    card.append(quote, person);
+    return card;
+  }
+  /* Карусель. Сама листает раз в 7 секунд, пока блок виден. Останавливается под курсором и при фокусе внутри,
+     а после любого действия человека или при настройке «меньше движения» больше не листает. */
+  function startCarousel(cards, names) {
+    const stage = $('[data-reviews-stage]');
+    const n = cards.length;
+    const count = names.length;
+    if (n < 2) return;
+    const nav = $('[data-reviews-nav]', stage);
+    nav.hidden = false;
+    let current = 0;
+    let playing = !reduceMotion.matches;
+    let visible = false;
+    let held = false;
+    let timer = 0;
+    const dots = names.map((name, i) => {
+      const dot = make('button', `reviews__dot review--${shapeOf(i)}`);
+      dot.type = 'button';
+      dot.setAttribute('aria-label', `Отзыв ${i + 1} из ${count}: ${name}`);
+      dot.innerHTML = shape(shapeOf(i));
+      dot.addEventListener('click', () => { stop(); show(i, i < current ? -1 : 1); });
+      return dot;
+    });
+    $('[data-dots]', nav).append(...dots);
+    // Место карточки относительно центра. При двух отзывах второй всегда справа
+    const place = (i, centre) => { const d = (i - centre + n) % n; return d === 0 ? 0 : d === 1 ? 1 : d === n - 1 ? -1 : 2; };
+    function show(index, direction) {
+      const next = (index + n) % n;
+      cards.forEach((card, i) => {
+        const to = place(i, next);
+        // Карточка из-за кулис выходит с той стороны, откуда приходит следующая
+        if (to !== 2 && card.classList.contains('is-off')) {
+          card.classList.add('is-placed');
+          card.style.setProperty('--o', to === 0 ? direction : 2 * to);
+          void card.offsetWidth;
+          card.classList.remove('is-placed');
+        }
+        card.style.setProperty('--o', to === 2 ? -2 * direction : to);
+        card.classList.toggle('is-off', to === 2);
+        card.inert = to !== 0;
+      });
+      dots.forEach((dot, i) => { if (i === next % count) dot.setAttribute('aria-current', 'true'); else dot.removeAttribute('aria-current'); });
+      current = next;
+      schedule();
+    }
+    function schedule() {
+      clearTimeout(timer);
+      if (playing && visible && !held) timer = setTimeout(() => show(current + 1, 1), 7000);
+    }
+    const stop = () => { playing = false; schedule(); };
+    const step = (direction) => { stop(); show(current + direction, direction); };
+    $('[data-prev]', nav).addEventListener('click', () => step(-1));
+    $('[data-next]', nav).addEventListener('click', () => step(1));
+    // Любое касание блока останавливает смену отзывов насовсем
+    stage.addEventListener('pointerdown', stop);
+    stage.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); step(event.key === 'ArrowLeft' ? -1 : 1); }
+    });
+    // Нажатие на соседнюю карточку и смахивание пальцем
+    let startX = null;
+    let swiped = false;
+    reviewsBox.addEventListener('touchstart', (event) => { startX = event.touches[0].clientX; swiped = false; }, { passive: true });
+    reviewsBox.addEventListener('touchend', (event) => {
+      if (startX === null) return;
+      const dx = event.changedTouches[0].clientX - startX;
+      startX = null;
+      if (Math.abs(dx) > 40) { swiped = true; step(dx < 0 ? 1 : -1); }
+    });
+    // С какой стороны от центральной карточки находится указатель
+    const sideOf = (x) => {
+      const box = reviewsBox.getBoundingClientRect();
+      const fromCentre = x - (box.left + box.width / 2);
+      return Math.abs(fromCentre) <= cards[0].offsetWidth / 2 ? '' : fromCentre < 0 ? 'prev' : 'next';
+    };
+    reviewsBox.addEventListener('click', (event) => {
+      if (swiped) { swiped = false; return; }
+      const side = sideOf(event.clientX);
+      if (side) step(side === 'prev' ? -1 : 1);
+    });
+    reviewsBox.addEventListener('mousemove', (event) => { reviewsBox.dataset.side = sideOf(event.clientX); });
+    const hold = (value) => () => { held = value; schedule(); };
+    stage.addEventListener('mouseenter', hold(true));
+    stage.addEventListener('mouseleave', hold(false));
+    stage.addEventListener('focusin', hold(true));
+    stage.addEventListener('focusout', hold(false));
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; schedule(); }, { threshold: 0.4 }).observe(stage);
+    cards.forEach((card) => card.classList.add('is-placed'));
+    show(0, 1);
+    void stage.offsetWidth;
+    cards.forEach((card) => card.classList.remove('is-placed'));
+  }
+  /* Длинный отзыв сворачиваем до восьми строк на телефоне и до десяти на широком экране. Кнопку показываем, только если текст действительно не поместился */
+  function fitReview(card) {
+    const quote = $('.review__text', card);
+    let more = $('.review__more', card);
+    if (more?.getAttribute('aria-expanded') === 'true') return;
+    quote.classList.add('is-clamped');
+    const long = quote.scrollHeight > quote.clientHeight + 2;
+    quote.classList.toggle('is-clamped', long);
+    if (!long) { more?.remove(); return; }
+    if (more) return;
+    more = make('button', 'link link--strong review__more', 'Читать целиком');
+    more.type = 'button';
+    more.setAttribute('aria-expanded', 'false');
+    more.setAttribute('aria-controls', quote.id);
+    more.addEventListener('click', () => {
+      const open = more.getAttribute('aria-expanded') !== 'true';
+      more.setAttribute('aria-expanded', String(open));
+      more.textContent = open ? 'Свернуть' : 'Читать целиком';
+      quote.classList.toggle('is-clamped', !open);
+    });
+    quote.after(more);
+  }
+  function showReviews(reviews) {
+    if (!reviews.length) return;
+    $('#reviews').hidden = false;
+    total = reviews.length;
+    // Два отзыва повторяем по кругу, чтобы соседние карточки были с обеих сторон
+    const deck = reviews.length === 2 ? [...reviews, ...reviews] : reviews;
+    const cards = deck.map((review, i) => reviewCard(review, i % reviews.length, i));
+    reviewsBox.append(...cards);
+    const fitAll = () => $$('.review', reviewsBox).forEach(fitReview);
+    fitAll();
+    startCarousel(cards, reviews.map((review) => review.name));
+    document.fonts?.ready.then(fitAll);
+    let width = innerWidth;
+    window.addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; fitAll(); } });
+  }
+  if (reviewsBox) {
+    const real = allReviews.filter(publishable);
+    if (!isLocal) showReviews(real);
+    else {
+      const sampleFile = document.createElement('script');
+      sampleFile.src = '/_local/reviews-sample.js';
+      const start = (samples) => {
+        $('[data-sample-note]').hidden = !samples.length;
+        showReviews([...real, ...samples]);
+        if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+      };
+      sampleFile.onload = () => start(window.SAMPLE_REVIEWS || []);
+      sampleFile.onerror = () => start([]);
+      document.head.append(sampleFile);
+    }
+  }
 
-  /* Три тезиса. Большая фигура проходит те же три формы, что и в логотипе, и так же подпрыгивает.
-     Слова проявляются вместе с прокруткой. */
+  /* ---------- Пример открытки ----------
+     Рисует тот же gift/card.js, что и страница подарка. Загружаем, когда человек подходит к блоку */
+  const giftCanvas = $('[data-gift-card]');
+  if (window.GiftCard && giftCanvas) {
+    const state = { design: GiftCard.designs[0].id ?? GiftCard.designs[0], to: 'Мама', from: 'Аня', text: 'Дарю тебе вечер, после которого ИИ станет понятнее. Готовиться не нужно, а спрашивать можно обо всём.', number: '', progress: 1 };
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      GiftCard.load(state).then(() => GiftCard.draw(giftCanvas, { width: 600, ...state }));
+    }, { rootMargin: '600px 0px' });
+    observer.observe(giftCanvas);
+  }
+
+  /* ---------- Три тезиса ----------
+     Большая фигура проходит те же три формы, что и в логотипе. Слова проявляются вместе с прокруткой. */
+  if ($('.principles')) {
   const section = $('.principles');
   const stage = $('.principles__stage');
   const bigShape = $('.principles__shape');
@@ -203,14 +356,11 @@
   const items = $$('.principle').map((el) => {
     const heading = $('h3', el);
     const text = heading.textContent;
-    const full = document.createElement('span');
-    full.className = 'sr-only';
-    full.textContent = text;
-    const visual = document.createElement('span');
+    const full = make('span', 'sr-only', text);
+    const visual = make('span');
     visual.setAttribute('aria-hidden', 'true');
     const words = text.split(' ').map((word, i) => {
-      const span = document.createElement('span');
-      span.textContent = word;
+      const span = make('span', '', word);
       if (i) visual.append(' ');
       visual.append(span);
       return span;
@@ -218,56 +368,41 @@
     heading.replaceChildren(full, visual);
     return { el, words };
   });
-
-  const clamp = (v, min = 0, max = 1) => Math.min(max, Math.max(min, v));
-
   function drawBigShape(position) {
     const from = Math.min(Math.floor(position), modes.length - 1);
     const to = Math.min(from + 1, modes.length - 1);
     const t = position - from;
-    bigPath.setAttribute('d', toPath(interpolatePoints(modes[from].points, modes[to].points, t)));
-    bigPath.setAttribute('fill', interpolateColor(modes[from].color, modes[to].color, t));
+    bigPath.setAttribute('d', toPath(mixPoints(modes[from].points, modes[to].points, t)));
+    bigPath.setAttribute('fill', mixColor(modes[from].color, modes[to].color, t));
     bigShape.style.transform = `translateY(${Math.sin(t * Math.PI) * -8}%)`;
   }
-
   function drawPrinciples() {
     const view = stage.offsetHeight;
     const scrolled = -section.getBoundingClientRect().top;
     const part = (section.offsetHeight - view) / items.length;
     const active = clamp(Math.floor(scrolled / part), 0, items.length - 1);
     stage.dataset.mode = active;
-
     items.forEach(({ el, words }, i) => {
       el.classList.toggle('is-active', i === active);
       el.classList.toggle('is-past', i < active);
-      // Первый тезис проявляется ещё на подходе, чтобы по ссылке из меню он был уже читаемым
+      // Первый тезис проявляется ещё на подходе, чтобы по старой ссылке #principles он был уже читаемым
       const start = i === 0 ? -view * 0.7 : i * part;
       const end = i === 0 ? -view * 0.15 : start + part * 0.35;
       const lit = clamp((scrolled - start) / (end - start)) * words.length;
       words.forEach((word, w) => { word.style.opacity = (0.3 + 0.7 * clamp(lit - w)).toFixed(3); });
     });
-
-    // Фигура меняется вокруг границы между тезисами
     const raw = scrolled / part;
     let position = 0;
     for (let edge = 1; edge < items.length; edge++) position += easeInOut(clamp((raw - (edge - 0.2)) / 0.4));
     drawBigShape(position);
   }
-
   let frame = 0;
+  let near = false;
   const requestDraw = () => {
     if (frame) return;
-    frame = requestAnimationFrame(() => {
-      frame = 0;
-      if (section.classList.contains('is-pinned')) drawPrinciples();
-    });
+    frame = requestAnimationFrame(() => { frame = 0; if (section.classList.contains('is-pinned')) drawPrinciples(); });
   };
-  let near = false;
-  new IntersectionObserver(([entry]) => {
-    near = entry.isIntersecting;
-    if (near) requestDraw();
-  }, { rootMargin: '20% 0px' }).observe(section);
-
+  new IntersectionObserver(([entry]) => { near = entry.isIntersecting; if (near) requestDraw(); }, { rootMargin: '20% 0px' }).observe(section);
   function setPinned() {
     const pinned = !reduceMotion.matches;
     section.classList.toggle('is-pinned', pinned);
@@ -281,243 +416,290 @@
   window.addEventListener('resize', onMove);
   reduceMotion.addEventListener('change', setPinned);
   setPinned();
-
-  /* Даты встреч. У каждой даты своя карточка в index.html (data-date в виде ГГГГ-ММ-ДД).
-     Встреча прошла, если по Кишинёву уже позже её окончания (eventEnd в config.js): карточка сворачивается
-     в серую полосу со штампом «Прошла» и благодарностью. Из прошедших остаётся только последняя, в форме их нет.
-     Выбранная дата общая для заголовка и подробностей в блоке записи, формы и сообщения в Telegram. */
-  const eventEnd = site.eventEnd || '21:30';
-  // Сейчас по Кишинёву в виде «2026-12-10 20:15», так сравнение не зависит от часового пояса посетителя
-  const nowInChisinau = new Intl.DateTimeFormat('sv-SE', {
-    timeZone: 'Europe/Chisinau', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false
-  }).format(new Date()).replace('T', ' ');
-
-  const meetings = site.meetings || {};
-  const skip = new Set(meetings.skip || []);
-  const isPast = (iso) => `${iso} ${eventEnd}` <= nowInChisinau;
-  const eventsBox = $('.events');
-
-  // Встречи, которых не будет, убираем вместе с карточкой
-  $$('.event[data-date]', eventsBox).forEach((card) => { if (skip.has(card.dataset.date)) card.remove(); });
-
-  /* Каждый вторник после последней карточки добавляем новую, пока впереди не наберётся meetings.upcoming встреч.
-     Образец берём из последней будущей карточки в разметке, цвета идут по кругу: фиолетовая, оранжевая, синяя. */
-  const template = $$('.event[data-date]:not(.is-past)', eventsBox).at(-1);
-  if (meetings.weekly !== false && template) {
-    const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
-    const COLORS = ['purple', 'orange', 'blue'];
-    const sample = template.cloneNode(true);
-    const cards = $$('.event[data-date]', eventsBox);
-    const WEEK = 7 * 864e5;
-    const colorOf = (card) => COLORS.indexOf(card.className.match(/event--(purple|orange|blue)/)?.[1]);
-    const toDay = (iso) => new Date(`${iso}T00:00:00Z`);
-    const today = toDay(nowInChisinau.slice(0, 10));
-    const last = toDay(cards.map((card) => card.dataset.date).sort().at(-1));
-    // Цвет зависит только от числа недель после последней карточки, поэтому у каждой даты он постоянный
-    const lastColor = Math.max(0, colorOf(cards.findLast((card) => colorOf(card) >= 0) || template));
-    function makeCard(day) {
-      const iso = day.toISOString().slice(0, 10);
-      const label = `${day.getUTCDate()} ${MONTHS[day.getUTCMonth()]}`;
-      const card = sample.cloneNode(true);
-      card.className = `event event--${COLORS[(lastColor + Math.round((day - last) / WEEK)) % COLORS.length]}`;
-      card.dataset.date = iso;
-      card.setAttribute('aria-label', `Встреча ${label}`);
-      $('.event__date', card).textContent = label;
-      $('[data-weekday]', card).textContent = 'вторник';
-      const cta = $('[data-signup-date]', card);
-      cta.dataset.signupDate = iso;
-      cta.lastChild.textContent = `Записаться на ${label}`;
-      return card;
-    }
-    // Если последняя карточка давно прошла, начинаем с прошлой недели: так найдём и последний прошедший вторник
-    const day = new Date(Math.max(last, today - 8 * 864e5));
-    let ahead = cards.filter((card) => !isPast(card.dataset.date)).length;
-    let lastPastDay = null;
-    for (let guard = 0; ahead < (meetings.upcoming || 3) && guard < 60; guard++) {
-      do day.setUTCDate(day.getUTCDate() + 1); while (day.getUTCDay() !== 2);
-      const iso = day.toISOString().slice(0, 10);
-      if (skip.has(iso)) continue;
-      // Прошедший автоматический вторник нужен только для серой полосы, оставляем самый поздний
-      if (isPast(iso)) { lastPastDay = new Date(day); continue; }
-      if (lastPastDay) { eventsBox.append(makeCard(lastPastDay)); lastPastDay = null; }
-      eventsBox.append(makeCard(day));
-      ahead++;
-    }
   }
 
-  const events = $$('.event[data-date]').map((card) => ({
-    card,
-    iso: card.dataset.date,
-    label: $('.event__date', card).textContent.trim(),
-    weekday: $('[data-weekday]', card)?.textContent.trim() || '',
-    past: isPast(card.dataset.date)
-  }));
-
-  // Прошедшая карточка сворачивается в серую полосу: дата, благодарность и штамп
-  function markPast(event) {
-    const { card } = event;
-    if (card.classList.contains('is-past')) return;
-    card.className = 'event event--past is-past';
-    card.setAttribute('aria-label', `Встреча ${event.label}, прошла`);
-    const done = Object.assign(document.createElement('p'), { className: 'event__done', textContent: 'Встреча прошла. Спасибо всем, кто пришёл' });
-    const stamp = Object.assign(document.createElement('p'), { className: 'event__stamp', textContent: 'Прошла' });
-    card.replaceChildren($('.event__date', card), done, stamp);
-  }
-  // Серой полосой показываем одну прошедшую встречу: выбранную в meetings.lastPast, иначе последнюю
-  const pastEvents = events.filter((event) => event.past);
-  const shownPast = pastEvents.find((event) => event.iso === meetings.lastPast) || pastEvents.at(-1);
-  pastEvents.forEach((event) => {
-    markPast(event);
-    event.card.hidden = event !== shownPast;
-  });
-
-  const upcoming = events.filter((event) => !event.past);
-  if (upcoming[0]) $('.event__kind', upcoming[0].card).textContent = 'Ближайшая встреча';
-
-  // В форме только будущие даты
-  const optionsBox = $('[data-date-options]');
-  optionsBox.replaceChildren(...upcoming.map((event) => {
-    const option = document.createElement('label');
-    option.className = 'date-option';
-    option.innerHTML = `<input type="radio" name="date" value="${event.iso}"><span><b>${event.label}</b> ${event.weekday}</span>`;
-    $('input', option).addEventListener('change', () => selectDate(event.iso));
-    return option;
-  }));
-
+  /* ---------- Запись и связь ----------
+     Одна форма, три темы: воркшоп, офис и вопрос. Шаги: тема, дата (только у воркшопа), контакты. Поля темы отмечены в разметке data-for. Имя и контакт общие, при смене темы не пропадают. */
+  const form = $('#signup-form');
+  const status = $('#form-status');
+  const submit = $('button[type="submit"]', form);
+  const submitLabel = $('[data-submit-label]', submit);
+  const note = $('[data-submit-note]', form);
+  const message = $('#f-message');
+  const online = Boolean(H.endpoint);
+  const READY = {
+    question: next ? 'Здравствуйте! У меня вопрос о ваших занятиях: ' : 'Здравствуйте! Сообщите мне, пожалуйста, когда появятся новые даты воркшопа.'
+  };
+  const isChat = (topic) => topic in READY;
+  const saved = H.draft.load('signup') || {};
+  const messages = { ...READY, ...(saved.messages || {}) };
+  let topic = 'workshop';
+  // Дату человек выбирает сам. Пока не выбрал, слева от формы стоит ближайшая
   let selected = null;
+
+  /* Шаги. Выбор одним нажатием сразу ведёт дальше, назад можно вернуться кнопкой, строкой «Изменить» или кнопкой браузера */
+  const HOURS = '18:30–21:30';
+  const TOPIC_NAMES = { workshop: 'Запись на воркшоп', office: 'Воркшоп для команды', question: 'Вопрос' };
+  const DETAILS_TITLES = { workshop: 'Как с\u00a0вами связаться?', office: 'Расскажите о\u00a0себе', question: 'Что хотите спросить?' };
+  const stepBoxes = new Map($$('[data-step]', form).map((el) => [el.dataset.step, el]));
+  const backButton = $('[data-step-back]', form);
+  const pickedBox = $('[data-picked]', form);
+  let step = 'topic';
+  const route = () => (topic === 'workshop' ? ['topic', 'date', 'details'] : ['topic', 'details']);
+
+  $('[data-choice-dates]', form).replaceChildren(...upcoming.map((event) => {
+    const row = make('span');
+    row.append(make('b', '', event.label), ` ${event.weekday}`);
+    return row;
+  }));
+  $('[data-date-options]').replaceChildren(...upcoming.map((event) => {
+    const button = make('button', 'choice');
+    button.type = 'button';
+    button.dataset.pickDate = event.iso;
+    const text = make('span', 'choice__text');
+    text.append(make('b', '', event.label), make('small', '', `${event.weekday}, ${HOURS}`));
+    button.append(text);
+    button.insertAdjacentHTML('beforeend', '<svg class="choice__go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>');
+    return button;
+  }));
+  // Отметка на выбранном варианте: видно, что выбрано, когда человек вернулся на шаг
+  function markChoice(button, chosen) {
+    button.classList.toggle('is-chosen', chosen);
+    let mark = $('.choice__mark', button);
+    if (chosen && !mark) { mark = make('span', 'choice__mark', 'Выбрано'); $('.choice__text', button).append(mark); }
+    if (!chosen) mark?.remove();
+  }
+  function drawSteps() {
+    const path = route();
+    const at = path.indexOf(step);
+    stepBoxes.forEach((el, name) => { el.hidden = name !== step; });
+    backButton.hidden = at === 0;
+    $('[data-step-count]', form).textContent = `Шаг ${at + 1} из ${path.length}`;
+    $('[data-step-bar]', form).replaceChildren(...path.map((name, i) => make('i', i <= at ? 'is-done' : '')));
+    $('[data-details-title]', form).textContent = DETAILS_TITLES[topic];
+    const rows = [];
+    if (at > 0) rows.push(['topic', TOPIC_NAMES[topic], 'тему']);
+    if (step === 'details' && topic === 'workshop' && selected) rows.push(['date', `${selected.label}, ${HOURS}`, 'дату']);
+    pickedBox.hidden = rows.length === 0;
+    pickedBox.replaceChildren(...rows.map(([name, text, what]) => {
+      const row = make('li');
+      const change = make('button', 'link link--strong', 'Изменить');
+      change.type = 'button';
+      change.append(make('span', 'sr-only', ` ${what}`));
+      change.addEventListener('click', () => goTo(name));
+      row.append(make('span', '', text), change);
+      return row;
+    }));
+    $$('[data-pick-topic]', form).forEach((el) => markChoice(el, touched && el.dataset.pickTopic === topic));
+    $$('[data-pick-date]', form).forEach((el) => markChoice(el, el.dataset.pickDate === selected?.iso));
+  }
+  // Тему отмечаем выбранной, только когда человек её действительно выбрал
+  let touched = false;
+  function showStep(name, { focus = true } = {}) {
+    const path = route();
+    const back = path.indexOf(name) < path.indexOf(step);
+    step = name === 'details' && topic === 'workshop' && !selected ? 'date' : path.includes(name) ? name : 'topic';
+    // Ответ «заявка у нас» остаётся на последнем шаге, если человек ушёл назад и вернулся
+    status.hidden = !(delivered && step === 'details');
+    drawSteps();
+    saveDraft();
+    const box = stepBoxes.get(step);
+    if (!focus) return;
+    box.classList.remove('is-forward', 'is-back');
+    void box.offsetWidth;
+    box.classList.add(back ? 'is-back' : 'is-forward');
+    $('.step__title', box).focus({ preventScroll: true });
+    // Если начало формы ушло под шапку, возвращаем его на экран
+    if (form.getBoundingClientRect().top < 0) form.scrollIntoView({ block: 'start', behavior: smooth() });
+  }
+  /* Каждый шаг это запись в истории браузера, поэтому «назад» в браузере и на телефоне возвращает на прошлый шаг */
+  function goTo(name) {
+    const trail = history.state?.signup === step ? history.state.trail : [];
+    if (trail.at(-1) === name) { history.back(); return; }
+    const from = step;
+    history.replaceState({ signup: from, trail }, '');
+    showStep(name);
+    if (step !== from) history.pushState({ signup: step, trail: [...trail, from] }, '');
+  }
+  window.addEventListener('popstate', (event) => { if (event.state?.signup && event.state.signup !== step) showStep(event.state.signup); });
+  backButton.addEventListener('click', () => goTo(route()[route().indexOf(step) - 1]));
+  $$('[data-pick-topic]', form).forEach((el) => el.addEventListener('click', () => {
+    touched = true;
+    setTopic(el.dataset.pickTopic);
+    track('topic_select', { topic, place: 'form' });
+    goTo(route()[1]);
+  }));
+  $$('[data-pick-date]', form).forEach((el) => el.addEventListener('click', () => { selectDate(el.dataset.pickDate); goTo('details'); }));
+
+  function showDate(event) {
+    $$('[data-date-label]').forEach((el) => { el.textContent = event.label; });
+    $$('[data-date-weekday]').forEach((el) => { el.textContent = event.weekday; });
+  }
   function selectDate(iso) {
     const event = upcoming.find((item) => item.iso === iso);
     if (!event) return;
     selected = event;
-    $$('[data-date-label]').forEach((el) => { el.textContent = event.label; });
-    $$('[data-date-weekday]').forEach((el) => { el.textContent = event.weekday; });
-    $$('input[name="date"]', optionsBox).forEach((input) => { input.checked = input.value === iso; });
-    $('#f-date-err').hidden = true;
+    rearm();
+    showDate(event);
+    drawSubmit();
   }
-  // Кнопка «Записаться на…» в карточке сразу выбирает эту дату в форме
-  $$('[data-signup-date]').forEach((button) => button.addEventListener('click', () => selectDate(button.dataset.signupDate)));
-
-  if (upcoming[0]) selectDate(upcoming[0].iso);
-  else {
-    // Все даты прошли: зовём дождаться новых
-    $('#signup-title').textContent = 'Скоро новые даты';
-    $$('[data-date-label]').forEach((el) => { el.textContent = 'новые даты'; });
+  // После успешной отправки кнопка ждёт, пока человек что-нибудь изменит: одну заявку дважды не шлём
+  let delivered = false;
+  function rearm() {
+    if (!delivered) return;
+    delivered = false;
+    submit.disabled = false;
+    status.hidden = true;
+    drawSubmit();
   }
-
-  /* Форма записи. Поля: date, name, contact, occupation, level (опыт с ИИ) */
-  const form = $('#signup-form');
-  const status = $('#form-status');
-  const submit = $('button[type="submit"]', form);
-  // Внутри подписи кнопки есть дата, поэтому сохраняем разметку, а не только текст
-  const submitLabel = submit.innerHTML;
-  const required = $$('[required]', form);
-
-  function validate(field) {
-    const error = document.getElementById(`${field.id}-err`);
-    const ok = field.value.trim() !== '';
-    error.hidden = ok;
-    error.textContent = ok ? '' : field.dataset.error;
-    if (ok) field.removeAttribute('aria-invalid');
-    else field.setAttribute('aria-invalid', 'true');
-    return ok;
-  }
-  function showStatus(...content) {
-    status.replaceChildren(...content);
-    status.hidden = false;
-    status.focus();
-  }
-
-  /* Запись через Telegram: открываем чат с готовым текстом. Отправляет его сам человек,
-     поэтому не пишем, что заявка отправлена. Если чат не открылся или пришёл пустым, есть ссылка и копирование. */
-  function signUpInTelegram() {
-    const data = new FormData(form);
-    const value = (name) => (data.get(name) || '').trim();
-    const lines = [
-      `Здравствуйте! Хочу записаться на встречу ${selected.label}.`,
-      `Имя: ${value('name')}`,
-      `Контакт: ${value('contact')}`,
-      `Чем занимаюсь: ${value('occupation')}`,
-      `Опыт с ИИ: ${value('level')}`
-    ];
-    const message = lines.join('\n');
-    const chatUrl = (base) => `${base}?text=${encodeURIComponent(message)}`;
-    const chatLink = (base, label) => {
-      const link = document.createElement('a');
-      link.className = 'link';
-      link.href = chatUrl(base);
-      link.target = '_blank';
-      link.rel = 'noopener';
-      link.textContent = label;
-      link.addEventListener('click', () => track('contact_click', { channel: label.includes('WhatsApp') ? 'whatsapp' : 'telegram', place: 'form_fallback' }));
-      return link;
+  function drawSubmit() {
+    const labels = {
+      workshop: selected ? `Записаться на\u00a0${selected.label.replace(' ', '\u00a0')}` : 'Записаться',
+      office: 'Отправить заявку'
     };
-
-    const copy = document.createElement('button');
-    copy.className = 'link form__copy';
-    copy.type = 'button';
-    copy.textContent = 'Скопировать заявку';
-    copy.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(message);
-        showToast('Заявка скопирована. Вставьте её в чат с нами.');
-      } catch {
-        showToast('Не получилось скопировать. Откройте чат и напишите нам своими словами.');
-      }
+    submitLabel.textContent = isChat(topic) ? (online ? 'Отправить сообщение' : 'Написать в Telegram') : labels[topic];
+    note.hidden = online;
+    note.textContent = 'Откроется Telegram с готовым текстом, останется нажать «Отправить».';
+  }
+  function setTopic(value) {
+    topic = value;
+    rearm();
+    // Без обработчика человек пишет нам из своего аккаунта, поэтому контакт для сообщения не спрашиваем
+    $$('[data-for]', form).forEach((el) => {
+      const fits = el.dataset.for.split(' ').includes(value);
+      el.hidden = !fits || ('contactField' in el.dataset && isChat(value) && !online);
     });
+    $$('[data-info]').forEach((el) => { el.hidden = el.dataset.info !== value; });
+    if (isChat(value)) message.value = messages[value];
+    status.hidden = true;
+    drawSubmit();
+  }
+  // Пока человек правит сообщение, кнопки мессенджеров рядом открывают чат с этим же текстом
+  const chatLinks = ['telegram', 'whatsapp'].filter((channel) => site[channel]).map((channel) => ({ channel, el: $(`.ask__links [data-contact="${channel}"]`) }));
+  chatLinks.forEach(({ channel, el }) => el.addEventListener('click', (event) => {
+    const text = isChat(topic) ? message.value.trim() : '';
+    if (!text) return;
+    event.preventDefault();
+    H.openChat(text, channel);
+  }));
 
-    const actions = document.createElement('span');
-    actions.className = 'form__actions';
-    actions.append(chatLink(site.telegram, 'Открыть Telegram'));
-    if (site.whatsapp) actions.append(chatLink(site.whatsapp, 'Открыть WhatsApp'));
-    actions.append(copy);
-
-    window.open(chatUrl(site.telegram), '_blank', 'noopener');
-    const other = site.whatsapp ? 'Если чат не открылся или вам удобнее WhatsApp:' : 'Если чат не открылся или сообщение пустое:';
-    showStatus(`Остался один шаг: отправьте готовое сообщение. Мы ответим и подтвердим запись. ${other}`, actions);
+  const value = (name) => (new FormData(form).get(name) || '').trim();
+  function saveDraft() {
+    if (isChat(topic)) messages[topic] = message.value;
+    const data = { topic, touched, step, messages, date: selected?.iso };
+    ['name', 'contact', 'company', 'occupation', 'level'].forEach((name) => { data[name] = value(name); });
+    H.draft.save('signup', data);
   }
 
-  required.forEach((field) => {
-    field.addEventListener('input', () => { if (field.hasAttribute('aria-invalid')) validate(field); });
-  });
+  form.addEventListener('input', () => { rearm(); saveDraft(); });
+  H.watchForm(form);
 
+  /* Кнопки по всей странице открывают форму на том шаге, до которого человек уже дошёл своим выбором:
+     дата на карточке ведёт сразу к контактам, «Записаться на воркшоп» к датам. «Записаться» в шапке ничего не меняет */
+  $$('[data-topic]').forEach((a) => a.addEventListener('click', (event) => {
+    if (!a.closest('.header') || a.dataset.topic !== 'workshop') {
+      touched = true;
+      setTopic(a.dataset.topic);
+      if (a.dataset.signupDate) selectDate(a.dataset.signupDate);
+      showStep(a.dataset.signupDate || topic !== 'workshop' ? 'details' : 'date', { focus: false });
+    }
+    // Форма появляется сразу, без прокрутки через всю страницу. На телефоне она ниже текста, поэтому ведём прямо к ней
+    event.preventDefault();
+    if (location.hash !== '#signup') history.pushState(null, '', '#signup');
+    const target = window.matchMedia('(max-width: 960px)').matches ? form : $('#signup');
+    target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    $('.step__title', stepBoxes.get(step)).focus({ preventScroll: true });
+    track('topic_select', { topic, place: a.closest('section')?.id || a.closest('header, section')?.className.split(' ')[0] || 'page' });
+  }));
+
+  // Возвращаем введённое и шаг, если вкладка обновилась
+  ['name', 'contact', 'company', 'occupation', 'level'].forEach((name) => { if (saved[name]) form.elements[name].value = saved[name]; });
+  touched = Boolean(saved.touched);
+  setTopic(saved.topic in TOPIC_NAMES ? saved.topic : 'workshop');
+  if (next) showDate(next);
+  if (saved.date) selectDate(saved.date);
+  if (!next) {
+    // Все даты прошли: записывать некуда, зовём написать
+    $('[data-info="workshop"] .signup__big').textContent = 'Скоро новые даты';
+    $('.details').hidden = true;
+    $('[data-pick-topic="workshop"]', form).remove();
+    if (topic === 'workshop') { touched = false; setTopic('question'); }
+  }
+  showStep(saved.step || 'topic', { focus: false });
+
+  /* Текст заявки для мессенджера, от лица человека */
+  function chatText() {
+    if (isChat(topic)) return message.value.trim();
+    const lines = {
+      workshop: () => [`Здравствуйте! Хочу записаться на воркшоп ${selected.label}.`],
+      office: () => ['Здравствуйте! Хочу обсудить воркшоп для нашей команды.']
+    }[topic]();
+    const add = (label, name) => { const v = value(name); if (v) lines.push(`${label}: ${v}`); };
+    add('Имя', 'name');
+    add('Контакт', 'contact');
+    if (topic === 'office') { add('Компания', 'company'); }
+    if (topic === 'workshop') { add('Чем занимаюсь', 'occupation'); add('Опыт с ИИ', 'level'); }
+    return lines.join('\n');
+  }
+  function payload() {
+    const data = { topic, hp_note: value('hp_note') };
+    if (isChat(topic)) return { ...data, contact: value('contact'), message: value('message') };
+    const names = { workshop: ['occupation', 'level'], office: ['company'] }[topic];
+    ['name', 'contact', ...names].forEach((name) => { data[name] = value(name); });
+    if (topic === 'workshop') data.date = selected.iso;
+    return data;
+  }
+  const DONE = {
+    workshop: 'Заявка у нас. Мы напишем вам, чтобы подтвердить запись и договориться об оплате.',
+    office: 'Заявка у нас. Мы напишем вам и договоримся о коротком разговоре.',
+    question: 'Сообщение у нас. Прочитаем и ответим вам.'
+  };
+
+  let sending = false;
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (sending) return;
     status.hidden = true;
-    const invalid = required.filter((field) => !validate(field));
-    const dateErr = $('#f-date-err');
-    const dateOk = Boolean(selected);
-    dateErr.hidden = dateOk;
-    dateErr.textContent = dateOk ? '' : 'Свободных дат пока нет. Напишите нам, и мы сообщим о новых встречах.';
-    if (!dateOk) { $('input[name="date"]', form)?.focus(); return; }
-    if (invalid.length) { invalid[0].focus(); return; }
+    if (!H.validateForm(form)) return;
+    // Номер из одних цифр короче восьми знаков это почти всегда опечатка
+    const contact = $('#f-contact');
+    const typed = contact.value.trim();
+    if (contact.offsetParent && /^[+\d\s().-]+$/.test(typed) && typed.replace(/\D/g, '').length < 8) {
+      H.setError(contact, 'Проверьте номер: кажется, в нём не хватает цифр.');
+      contact.focus();
+      return;
+    }
+    const lead = { topic, ...(topic === 'workshop' ? { meeting_date: selected.iso } : {}) };
+    const text = chatText();
 
-    if (!site.formEndpoint) {
-      if (site.telegram) {
-        signUpInTelegram();
-        track('generate_lead', { method: 'telegram', meeting_date: selected.iso });
-      }
-      else showStatus('Онлайн-запись пока закрыта. Заявка не отправлена.');
+    if (!online) {
+      H.openChat(text);
+      track('generate_lead', { method: 'telegram', ...lead });
+      H.showStatus(status, 'Остался один шаг: нажмите «Отправить» в Telegram. Пока вы этого не сделали, сообщение к нам не пришло. Если чат не открылся или удобнее WhatsApp:', { actions: H.chatActions(text) });
       return;
     }
 
+    sending = true;
     submit.disabled = true;
-    submit.textContent = 'Отправляем заявку';
-    try {
-      const response = await fetch(site.formEndpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(Object.fromEntries(new FormData(form)))
-      });
-      if (!response.ok) throw new Error(String(response.status));
-      track('generate_lead', { method: 'form', meeting_date: selected.iso });
-      form.reset();
-      showStatus('Заявка отправлена. Мы напишем вам, чтобы подтвердить запись.');
-    } catch {
-      showStatus('Заявка не отправилась. Проверьте интернет и попробуйте ещё раз или напишите нам в Telegram или WhatsApp.');
-    } finally {
-      submit.disabled = false;
-      submit.innerHTML = submitLabel;
-      if (selected) $$('[data-date-label]', submit).forEach((el) => { el.textContent = selected.label; });
+    submitLabel.textContent = 'Отправляем';
+    const sentTopic = topic;
+    const result = await H.sendLead(payload());
+    sending = false;
+    submit.disabled = false;
+    drawSubmit();
+    if (result === 'ok') {
+      track('generate_lead', { method: 'form', ...lead });
+      if (isChat(sentTopic)) messages[sentTopic] = READY[sentTopic];
+      if (isChat(topic)) message.value = messages[topic];
+      saveDraft();
+      delivered = true;
+      submit.disabled = true;
+      submitLabel.textContent = 'Отправлено';
+      H.showStatus(status, DONE[sentTopic], { kind: 'ok' });
+    } else {
+      H.showStatus(status, result === 'refused'
+        ? 'Не получилось отправить отсюда, к нам ничего не пришло. Всё, что вы написали, сохранилось. Отправьте этот же текст в чат:'
+        : 'Не получилось подтвердить, что заявка дошла до нас. Всё, что вы написали, сохранилось. Отправьте этот же текст в чат, чтобы он точно пришёл:', { actions: H.chatActions(text) });
     }
   });
 })();

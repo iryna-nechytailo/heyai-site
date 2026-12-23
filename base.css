@@ -1,0 +1,362 @@
+/* heyai.run, общая основа для всех страниц: цвета, шрифты, движение, кнопки, логотип, шапка, поля формы, подвал.
+   Значения взяты из дизайн-системы (tokens.json) и действующего сайта. Стили главной лежат в styles.css,
+   стили подарка в gift/gift.css.
+
+   Правила:
+   1. Насыщенный цвет живёт в фигурах и карточках-афишах. Текст стоит на белом, чёрном или светлом оттенке.
+   2. Значения фигур постоянны: восьмиугольник это бизнес, квадрат это работа, треугольник это жизнь.
+   3. Основной текст 18px (в дизайн-системе 17px): согласованное отступление ради людей постарше. */
+
+:root {
+  --paper: #F1EFEF;
+  --surface: #FFFFFF;
+  --cream: #FFF3E8;
+  --past: #E4E0E1;
+  --ink: #131517;
+  --ink-hover: #33373D;
+  --ink-raised: #22252A;
+  --ink-soft: #55585C;
+  --on-ink-soft: #B4B6BA;
+  --line: #D9D5D5;
+  --line-on-ink: #3A3E44;
+  --field-line: #8A8D92;
+  --error: #B3261E;
+
+  --purple: #AF39FD;
+  --orange: #F96800;
+  --blue: #1F87FC;
+  --purple-text: #A32BF2;
+  --purple-deep: #8E1FD8;
+  --blue-text: #0A66D6;
+  --orange-button: #F56600;
+
+  --lilac: #EAD7FF;
+  --lilac-ink: #3A0B5E;
+  --peach: #FFDCC2;
+  --peach-ink: #4A1C00;
+  --sky: #CFE5FF;
+  --sky-ink: #07294D;
+
+  --font: "Onest", "Helvetica Neue", Arial, sans-serif;
+  --font-logo: "Funnel Display", "Onest", sans-serif;
+
+  --t-hero: min(clamp(2.5rem, 6.1vw, 5.75rem), 13.5vw);
+  --t-section: min(clamp(2.375rem, 5vw, 4.5rem), 13vw);
+  --t-title: min(clamp(1.625rem, 2.3vw, 2.125rem), 11vw);
+  --t-card: min(1.375rem, 9vw);
+  --t-lead: clamp(1.125rem, 1.45vw, 1.3125rem);
+  --t-body: 1.125rem;
+  --t-small: 0.9375rem;
+
+  --r-small: 12px;
+  --r-control: 16px;
+  --r-big: 20px;
+  --r-card: 28px;
+  --r-poster: 40px;
+  --gutter: clamp(16px, 4vw, 48px);
+  --gap: clamp(10px, 1.2vw, 16px);
+  --section: clamp(56px, 7vw, 104px);
+  --header-h: 88px;
+
+  /* Движение. Один набор кривых и длительностей на весь сайт */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-morph: cubic-bezier(0.65, 0, 0.35, 1);
+  /* Мягкая пружина: один заметный отскок */
+  --spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1);
+  --d-press: 160ms;
+  --d-fast: 180ms;
+  --d-move: 240ms;
+  --d-morph: 400ms;
+  --d-enter: 800ms;
+  --d-drop: 1100ms;
+
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) - 1px); -webkit-text-size-adjust: 100%; }
+body { margin: 0; overflow-x: clip; overflow-wrap: break-word; background: var(--paper); color: var(--ink); font: 400 var(--t-body)/1.55 var(--font); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4, p, dl, dd, ol, ul, figure, blockquote { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+img, svg, canvas { display: block; }
+a { color: inherit; }
+p { text-wrap: pretty; }
+h1, h2, h3, h4 { font-weight: 500; text-wrap: balance; overflow-wrap: break-word; }
+h1, h2 { font-size: var(--t-section); line-height: 0.98; letter-spacing: -0.052em; }
+h3 { font-size: var(--t-title); line-height: 1.12; letter-spacing: -0.03em; }
+b { font-weight: 600; }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+legend { padding: 0; }
+::selection { background: var(--lilac); color: var(--lilac-ink); }
+:focus-visible { outline: 3px solid var(--purple-deep); outline-offset: 3px; border-radius: 6px; }
+
+.wrap { width: 100%; max-width: calc(1280px + var(--gutter) * 2); margin-inline: auto; padding-inline: var(--gutter); }
+.nowrap { white-space: nowrap; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; z-index: 100; top: 8px; left: 8px; padding: 12px 16px; border-radius: var(--r-control); background: var(--ink); color: #fff; transform: translateY(-200%); }
+.skip:focus { transform: none; }
+/* То, что без JavaScript не работает, без него и не показываем */
+html:not(.js) .js-only { display: none !important; }
+/* Пометка только для локальной копии: видна Ирине, на heyai.run её нет */
+.local-note { width: fit-content; padding: 6px 14px; border: 2px dashed var(--field-line); border-radius: var(--r-small); color: var(--ink-soft); font-size: var(--t-small); line-height: 1.45; }
+
+/* ---------- Кнопки и ссылки ----------
+   Одна логика на весь сайт, откликается только то, что можно нажать:
+   1. Кнопка (.btn): пробегают три волны в цветах логотипа, синяя, оранжевая, фиолетовая. Внутри нужен <span class="btn__run">.
+      У фиолетовой кнопки формы последняя волна чёрная, иначе она вернулась бы к своему же цвету.
+   2. Мессенджеры и контакты: те же три волны, но кругами из центра. Внутри нужен <span class="btn__ring">.
+   3. Переключатели (меню, стрелки отзывов, раскрывающиеся блоки): светлая подложка и чёрный текст.
+   4. Ссылка в тексте: подчёркивание становится ярче.
+   5. Выбор варианта и поля формы: чёрная рамка или линия.
+   Нажатие везде сжимает элемент до 97%. Размеры: 48 (small), 56 (обычная), 68 (big). */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 12px 24px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--ink);
+  color: #fff;
+  font: 500 1.0625rem/1.2 var(--font);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 160ms ease, background-color var(--d-fast) ease, transform var(--d-press) var(--ease-out);
+}
+.btn:active { transform: scale(0.97); }
+.btn:focus-visible { border-radius: var(--r-control); }
+.btn[disabled] { opacity: 0.6; cursor: progress; }
+.btn svg { width: 22px; height: 22px; flex: none; }
+.btn--small { min-height: 48px; padding: 8px 20px; border-radius: var(--r-small); font-size: 1rem; }
+.btn--big { width: 100%; min-height: 68px; border-radius: var(--r-big); font-size: 1.25rem; }
+/* Главная кнопка формы. Всегда фиолетовая: держим контраст текста от 4,5:1, а белый на оранжевом даёт только 3,1:1 */
+.btn--main { background: var(--purple-text); font-weight: 700; }
+.btn--light { background: var(--surface); color: var(--ink); }
+/* Рамка сделана тенью внутрь, чтобы волны закрывали её целиком */
+.btn--outline { box-shadow: inset 0 0 0 1px var(--field-line); background: transparent; color: inherit; }
+.btn--ghost { box-shadow: inset 0 0 0 1px var(--line-on-ink); background: transparent; }
+.link { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-decoration-thickness: 1px; text-underline-offset: 0.22em; cursor: pointer; transition: text-decoration-color var(--d-fast) ease; }
+.link--strong { min-height: 44px; font-weight: 500; }
+.link svg { width: 16px; height: 16px; flex: none; transition: transform var(--d-fast) var(--ease-out); }
+.link .link__lead { width: 22px; height: 22px; margin-right: 4px; }
+.link--inline { display: inline; }
+.link--inline svg { display: inline-block; margin-left: 4px; vertical-align: -0.1em; }
+@media (hover: hover) and (pointer: fine) {
+  .link:hover { text-decoration-color: currentColor; }
+  .link:hover svg:not(.link__lead) { transform: translate(2px, -2px); }
+}
+
+/* Волны-стрелки. Остриё как у треугольника «for life» */
+.btn { --tip: 31px; }
+.btn--small { --tip: 26px; }
+.btn--big { --tip: 37px; }
+.btn__run, .btn__ring { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
+.btn__run i { position: absolute; inset: 0 calc(-1 * var(--tip)) 0 0; clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%); transform: translateX(-101%); transition: transform var(--d-move) var(--ease-out); }
+/* Волны-круги */
+.btn__ring i { position: absolute; top: 50%; left: 50%; width: 150%; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; scale: 0; transition: scale var(--d-move) var(--ease-out); }
+.btn i:nth-child(1) { background: var(--blue); }
+.btn i:nth-child(2) { background: var(--orange); }
+.btn i:nth-child(3) { background: var(--purple-text); }
+.btn--main i:nth-child(3) { background: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  .btn:not([disabled]):hover { color: #fff; transition-delay: 120ms, 0ms, 0ms; }
+  .btn:not([disabled]):hover .btn__run i { transform: none; transition: transform 420ms var(--ease-in-out); }
+  .btn:not([disabled]):hover .btn__ring i { scale: 1; transition: scale 420ms var(--ease-in-out); }
+  .btn:hover i:nth-child(2) { transition-delay: 80ms !important; }
+  .btn:hover i:nth-child(3) { transition-delay: 160ms !important; }
+}
+/* В режиме высокой контрастности системы фон пропадает, поэтому кнопке нужна рамка */
+@media (forced-colors: active) { .btn { border: 1px solid; } }
+
+/* ---------- Логотип ----------
+   Перенесён из кода слоя Figma 75:4320. Размеры в долях ширины логотипа (cqw): отступ 24px из 556 = 4.317cqw. */
+.logo { display: block; width: 156px; flex: none; padding: 0; border: 0; background: transparent; color: var(--ink); text-align: left; text-decoration: none; cursor: pointer; container-type: inline-size; -webkit-tap-highlight-color: transparent; }
+.wordmark { position: relative; display: block; width: 100%; aspect-ratio: 556 / 120; }
+.wordmark img, .mode-shape { position: absolute; display: block; height: auto; }
+.wordmark-hey { top: 0.8%; left: 0; width: 38.05%; }
+.wordmark-ai { top: 0; left: 37.94%; width: 17.65%; }
+.mode-shape { top: 59.15%; left: 57.25%; width: 4.28%; overflow: visible; will-change: transform; }
+.wordmark-run { top: 21.82%; left: 62.98%; width: 37.12%; }
+.sub-label { display: flex; align-items: baseline; gap: 0.32em; margin-top: 4.317cqw; font: 500 8.633cqw/1.15 var(--font-logo); letter-spacing: -0.035em; white-space: nowrap; }
+.school-label { flex: 0 0 auto; }
+.phrase-window { position: relative; display: inline-grid; min-width: 7.2em; height: 1.2em; overflow: hidden; vertical-align: bottom; }
+.phrase { grid-area: 1 / 1; display: block; will-change: transform, opacity; }
+.phrase-in { animation: phrase-in 360ms 40ms cubic-bezier(0.22, 0.75, 0.28, 1) both; }
+.phrase-out { animation: phrase-out 300ms 40ms cubic-bezier(0.55, 0, 0.7, 0.45) both; }
+@keyframes phrase-in { from { opacity: 0; transform: translateY(82%); } to { opacity: 1; transform: translateY(0); } }
+@keyframes phrase-out { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-72%); } }
+.logo--light { color: var(--paper); }
+.logo--light img { filter: invert(1); }
+/* Фигура, которая меняется вместе с логотипом, на месте точки в заголовке */
+.dot-shape { display: inline-block; width: 0.24em; height: 0.24em; margin-left: 0.05em; overflow: visible; }
+
+/* ---------- Шапка ---------- */
+/* Плашка свисает с верхнего края: страница проходит под ней целиком, поэтому шапка не разрезает заголовки и цветные разделы полосой */
+.header { position: sticky; z-index: 20; top: 0; pointer-events: none; }
+.header__row { position: relative; }
+.header__row::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(var(--gutter) - 12px) 4px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 var(--r-big) var(--r-big); background: var(--surface); }
+.header__row > * { pointer-events: auto; }
+.header .logo { margin-left: 8px; }
+html:has(.subnav) .header { background: var(--paper); }
+.header__row { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: var(--header-h); }
+.nav { position: relative; display: flex; align-items: center; gap: 8px; padding: 4px; border-radius: var(--r-control); background: var(--surface); }
+.nav__links { display: flex; gap: 2px; }
+.nav__links > a { padding: 12px 16px; border-radius: var(--r-small); color: var(--ink-soft); font-size: 1rem; line-height: 1.5; text-decoration: none; white-space: nowrap; transition: color var(--d-fast) ease, background-color var(--d-fast) ease, transform var(--d-press) var(--ease-out); }
+.nav__links > a:active { transform: scale(0.97); }
+.nav__links > a[aria-current] { background: var(--paper); color: var(--ink); font-weight: 500; }
+.nav__toggle { display: none; }
+@media (hover: hover) and (pointer: fine) { .nav__links > a:hover { background: var(--paper); color: var(--ink); } .nav__toggle:hover { background: var(--paper); } }
+
+/* WhatsApp и Telegram в меню: второстепенные кнопки на светлом фоне, без текста */
+.nav__social { display: flex; gap: 4px; }
+.btn--icon { width: 48px; min-height: 48px; padding: 0; border-radius: var(--r-small); background: var(--paper); color: var(--ink); }
+.nav__menu-social { display: none; }
+
+/* ---------- Карточка ---------- */
+.card { padding: 24px; border-radius: var(--r-card); background: var(--surface); }
+.card h3 { font-size: var(--t-card); line-height: 1.2; letter-spacing: -0.02em; }
+.card > p { margin-top: 8px; color: var(--ink-soft); line-height: 1.45; }
+mark { margin-inline: -0.06em; padding: 0 0.16em 0.06em; border-radius: 0.28em; background: var(--lilac); color: var(--lilac-ink); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.mark--work { background: var(--peach); color: var(--peach-ink); }
+.mark--life { background: var(--sky); color: var(--sky-ink); }
+
+/* ---------- Поля формы ----------
+   Линия снизу и подпись сверху. Пока поле пустое и не активно, подпись увеличена и стоит на линии.
+   Если браузер не знает :has(), подпись всегда остаётся наверху. */
+.form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding: clamp(20px, 2.9vw, 40px); border-radius: var(--r-card); background: var(--surface); color: var(--ink); }
+.form :focus-visible { outline-color: var(--blue); }
+.field { display: grid; gap: 8px; min-width: 0; }
+.field__line { position: relative; display: grid; }
+.field__line label { position: relative; z-index: 1; justify-self: start; max-width: 80%; color: var(--ink-soft); font-size: var(--t-small); line-height: 1.3; transform-origin: left bottom; cursor: text; transition: transform 200ms var(--ease-out), color 200ms ease; }
+.field__line:has(:placeholder-shown:not(:focus, :autofill)) label { transform: translateY(calc(6px + 1.65rem)) scale(1.2); }
+/* Выпадающий список: подпись ведёт себя так же, как у обычного поля */
+.field__line--select label { pointer-events: none; }
+.field__line:has(select:invalid:not(:focus)) label { transform: translateY(calc(6px + 1.65rem)) scale(1.2); }
+.field__line:focus-within label { color: var(--blue-text); }
+.field__line:has([aria-invalid]) label { color: var(--error); }
+.field__line::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: var(--blue); transform: scaleX(0); transition: transform var(--d-move) var(--ease-out); pointer-events: none; }
+.field__line:focus-within::after { transform: none; }
+.field__line input, .field__line textarea, .field__line select { display: block; width: 100%; min-height: 48px; margin: 0; padding: 6px 0 10px; border: 0; border-bottom: 1px solid var(--field-line); border-radius: 0; background: transparent; color: var(--ink); caret-color: var(--blue); font: 400 1.125rem/1.5 var(--font); transition: border-color var(--d-fast) ease; }
+.field__line--select select { appearance: none; padding-right: 32px; cursor: pointer; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2355585C' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 4px center / 14px; }
+.field__line textarea { resize: vertical; field-sizing: content; min-height: 96px; }
+@media (hover: hover) and (pointer: fine) { .field__line input:hover, .field__line textarea:hover { border-color: var(--ink); } }
+/* Прозрачная обводка становится видимой в режиме высокой контрастности системы, вместо неё работает синяя линия 2px */
+.field__line input:focus-visible, .field__line textarea:focus-visible, .field__line select:focus-visible { border-radius: 0; outline: 2px solid transparent; }
+.field__line input:-webkit-autofill { -webkit-box-shadow: 0 0 0 100px var(--surface) inset; -webkit-text-fill-color: var(--ink); }
+.field [aria-invalid] { border-color: var(--error); }
+.field__line:has([aria-invalid])::after { background: var(--error); transform: none; }
+.field__err { color: var(--error); font-size: var(--t-body); line-height: 1.4; }
+.field__hint { color: var(--ink-soft); font-size: 1rem; line-height: 1.4; }
+.field > legend, .field__legend { margin-bottom: 12px; color: var(--ink); font-size: var(--t-body); font-weight: 500; line-height: 1.3; }
+
+/* Выбор одного или нескольких вариантов крупными кнопками */
+.options { display: flex; flex-wrap: wrap; gap: 8px; }
+.option { position: relative; display: grid; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.option > span { display: flex; align-items: center; min-height: 48px; padding: 8px 16px; border: 1px solid var(--field-line); border-radius: var(--r-small); font-size: var(--t-body); line-height: 1.25; transition: background-color var(--d-fast) ease, border-color var(--d-fast) ease, color var(--d-fast) ease, transform var(--d-press) var(--ease-out); }
+.option:active > span { transform: scale(0.97); }
+.option:has(:checked) > span { border-color: var(--ink); background: var(--ink); color: #fff; }
+.option:has(:focus-visible) > span { outline: 3px solid var(--blue); outline-offset: 2px; }
+.field[data-invalid] .option > span { border-color: var(--error); }
+@media (hover: hover) and (pointer: fine) { .option:hover > span { border-color: var(--ink); } }
+
+.form__note { color: var(--ink-soft); font-size: 1rem; line-height: 1.45; }
+.form__status { padding: 16px 20px; border-radius: var(--r-control); background: var(--sky); color: var(--sky-ink); font-weight: 500; line-height: 1.45; }
+.form__status--ok { background: var(--lilac); color: var(--lilac-ink); }
+.chat-actions { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 4px; }
+.chat-actions .link { min-height: 44px; }
+/* Скрытое поле от спама: человек его не видит и не попадает в него с клавиатуры */
+.trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+/* ---------- Подвал ---------- */
+.footer { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; padding-block: 0 48px; }
+.footer .logo { width: clamp(200px, 26vw, 340px); }
+.footer__side { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 32px; color: var(--on-ink-soft); font-size: 1rem; }
+.footer__side .link { min-height: 44px; color: #fff; }
+.footer-band { background: var(--ink); color: #fff; }
+.footer-band :focus-visible { outline-color: #fff; }
+.footer-band .footer { padding-block: 64px 48px; }
+
+.toast { position: fixed; z-index: 50; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); width: max-content; max-width: calc(100vw - 32px); padding: 12px 20px; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--surface); color: var(--ink); line-height: 1.4; opacity: 0; visibility: hidden; transform: translate(-50%, 16px); transition: opacity 200ms ease, transform 200ms var(--ease-out), visibility 0s 200ms; }
+.toast.is-visible { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
+
+/* ---------- Простая текстовая страница: данные и 404 ---------- */
+body:has(> main.page), body:has(> main > .page) { display: flex; flex-direction: column; min-height: 100svh; }
+body:has(> main.page) > main, body:has(> main > .page) > main { flex: 1; width: 100%; }
+.page { padding-block: clamp(24px, 4vw, 56px) var(--section); }
+.page h1 { max-width: 14em; }
+.page__text { display: grid; gap: 40px; max-width: 42rem; margin-top: clamp(28px, 4vw, 56px); }
+.page__text h2 { margin-bottom: 12px; font-size: var(--t-title); line-height: 1.12; letter-spacing: -0.03em; }
+.page__text p + p, .page__text ul { margin-top: 12px; }
+.page__text li { position: relative; padding-left: 24px; }
+.page__text li + li { margin-top: 8px; }
+.page__text li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: 12px; height: 2px; background: currentColor; }
+
+/* Между 961 и 1120 px меню тесное, поэтому отступы у ссылок меньше */
+@media (min-width: 961px) and (max-width: 1120px) { .nav__links > a { padding-inline: 10px; } .header .btn--small { padding-inline: 14px; } }
+/* При крупном шрифте браузера меню остаётся в одну строку */
+@media (min-width: 961px) { .header .nav__links > a, .header .btn--small { font-size: min(1rem, 2vw); } }
+@media (max-width: 960px) {
+  .nav__toggle { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: var(--r-small); background: transparent; color: var(--ink); cursor: pointer; transition: background-color var(--d-fast) ease, transform var(--d-press) var(--ease-out); }
+  .nav__toggle:active { transform: scale(0.97); }
+  .nav__toggle svg { width: 24px; height: 24px; }
+  .nav__bar { transform-box: view-box; transform-origin: 50% 50%; transition: transform 200ms var(--ease-out); }
+  .is-open .nav__bar--a { transform: translateY(3px) rotate(45deg); }
+  .is-open .nav__bar--b { transform: translateY(-3px) rotate(-45deg); }
+  .js .nav__links { position: absolute; top: calc(100% + 8px); right: 0; display: grid; min-width: 240px; padding: 8px; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--surface); opacity: 0; visibility: hidden; transform: scale(0.97); transform-origin: top right; transition: opacity 150ms ease, transform 150ms var(--ease-out), visibility 0s 150ms; }
+  .js .is-open .nav__links { opacity: 1; visibility: visible; transform: none; transition-duration: 200ms, 200ms, 0s; transition-delay: 0s; }
+  .nav__links > a { font-size: 1.125rem; color: var(--ink); }
+  html:not(.js) .nav__toggle { display: none; }
+  /* Без JavaScript меню нечем открыть, поэтому ссылки стоят строкой под логотипом, а шапка не закрывает текст */
+  html:not(.js) .header { position: static; }
+  html:not(.js) .header__row { height: auto; flex-wrap: wrap; padding-block: 12px; }
+  html:not(.js) .nav { flex-wrap: wrap; }
+  html:not(.js) .nav__links { flex-wrap: wrap; }
+}
+@media (max-width: 640px) {
+  :root { --header-h: 76px; }
+  .logo { width: 132px; }
+  .header__row { gap: 12px; }
+  .nav { gap: 0; padding: 3px; }
+  .nav__toggle { width: 44px; height: 44px; }
+  .btn--small { min-height: 44px; padding: 8px 14px; }
+  /* При крупном шрифте браузера шапка не должна уйти за край */
+  .header .btn--small { font-size: min(1rem, 4.6vw); }
+  .card { padding: 20px; }
+  .footer { flex-direction: column; align-items: flex-start; }
+}
+
+/* Узкий экран или крупный шрифт: мессенджеры переезжают внутрь меню */
+@media (max-width: 640px), (max-width: 960px) and (max-width: 45em) {
+  .nav__links ~ .nav__social { display: none; }
+  .js .nav__menu-social { display: flex; gap: 8px; margin-top: 8px; padding: 12px 4px 4px; border-top: 1px solid var(--line); }
+  .nav__menu-social .btn--icon { flex: 1; width: auto; gap: 8px; padding-inline: 12px; font-size: 1rem; }
+}
+@media (max-width: 960px) and (max-width: 30em) { .nav__social { display: none; } }
+@media (max-width: 340px) {
+  .header .logo { width: 100px; }
+  .header__row { gap: 4px; }
+  .header .btn--small { padding-inline: 6px; font-size: min(var(--t-small), 4.7vw); }
+}
+
+/* Если человек просит меньше движения, остаются только цвет и прозрачность */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .phrase-in, .phrase-out { animation-duration: 1ms; animation-delay: 0ms; }
+  .btn:active, .nav__links > a:active, .nav__toggle:active, .option:active > span { transform: none; }
+  .field__line::after, .field__line label { transition: none; }
+  .btn__run, .btn__ring { display: none; }
+  .btn:not([disabled]):hover { background: var(--purple-text); transition-delay: 0ms; }
+  .btn--main:not([disabled]):hover { background: var(--ink); }
+  .btn, .link svg, .toast, .js .nav__links, .nav__bar, .option > span { transition-property: opacity, visibility, background-color, border-color; }
+}
