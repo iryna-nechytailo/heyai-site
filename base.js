@@ -180,6 +180,13 @@ window.HeyAI = (() => {
   }
   function validate(field) {
     const ok = field.tagName === 'FIELDSET' ? Boolean($('input:checked', field)) : field.value.trim() !== '';
+    // В номере только цифры и знаки + ( ) - . и от 8 до 15 цифр, как в международных номерах
+    if (ok && field.type === 'tel') {
+      const digits = field.value.replace(/\D/g, '').length;
+      const good = /^[+\d\s().-]+$/.test(field.value.trim()) && digits >= 8 && digits <= 15;
+      setError(field, good ? '' : 'Проверьте номер: нужны только цифры, вместе с кодом страны.');
+      return good;
+    }
     setError(field, ok ? '' : field.dataset.error);
     return ok;
   }

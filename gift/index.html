@@ -139,7 +139,7 @@
     </section>
 
     <section class="form step step--contact" aria-labelledby="step-contact">
-      <h2 class="step__title" id="step-contact"><span class="step__n" aria-hidden="true">3</span>Оставьте свой контакт</h2>
+      <h2 class="step__title" id="step-contact"><span class="step__n" aria-hidden="true">3</span>Оставьте свой номер</h2>
       <div class="step__body" data-contact-step>
         <p>Напишем вам, чтобы договориться об оплате до занятия.</p>
         <div class="step__pair">
@@ -148,7 +148,8 @@
             <p class="field__err" id="g-name-err" hidden></p>
           </div>
           <div class="field">
-            <div class="field__line"><label for="g-contact">Телефон или Telegram</label><input id="g-contact" name="contact" type="text" maxlength="80" placeholder=" " required aria-describedby="g-contact-err" data-error="Оставьте телефон или имя в Telegram, чтобы мы могли ответить."></div>
+            <div class="field__line"><label for="g-contact">Номер телефона</label><input id="g-contact" name="contact" type="tel" autocomplete="tel" maxlength="40" placeholder=" " required aria-describedby="g-contact-hint g-contact-err" data-error="Оставьте номер телефона, чтобы мы могли ответить."></div>
+            <p class="field__hint" id="g-contact-hint">С&nbsp;кодом страны, например +373&nbsp;60&nbsp;123&nbsp;456</p>
             <p class="field__err" id="g-contact-err" hidden></p>
           </div>
         </div>
@@ -158,7 +159,7 @@
           <p data-terms>Срок и условия сообщим до оплаты.</p>
         </div>
         <button class="btn btn--big btn--main" type="submit" data-submit><span class="btn__run" aria-hidden="true"><i></i><i></i><i></i></span><span data-submit-label>Отправить заявку</span></button>
-        <p class="form__note"><span data-submit-note></span> Нам придут номер открытки, ваши имя и&nbsp;контакт и&nbsp;имя получателя. Текст поздравления останется у&nbsp;вас. <a class="link link--inline" href="/privacy/">Как мы обращаемся с&nbsp;вашими данными</a></p>
+        <p class="form__note"><span data-submit-note></span> Нам придут номер открытки, ваши имя и&nbsp;телефон и&nbsp;имя получателя. Текст поздравления останется у&nbsp;вас. <a class="link link--inline" href="/privacy/">Как мы обращаемся с&nbsp;вашими данными</a></p>
       </div>
       <p class="form__status" data-fail role="status" tabindex="-1" hidden></p>
       <p data-contact-done hidden><span data-done-sent>Заявка на открытку <b class="nowrap" data-number></b> у&nbsp;нас.</span><span data-done-chat>Осталось отправить сообщение об открытке <b class="nowrap" data-number></b> в&nbsp;чате, без него мы не&nbsp;узнаем о&nbsp;подарке.</span> Имена, текст и&nbsp;оформление ещё можно поправить, вторая заявка не&nbsp;нужна.</p>
@@ -203,9 +204,9 @@
 
 <div class="toast" role="status" aria-live="polite" data-toast></div>
 
-<script src="/config.js?v=164"></script>
-<script src="/base.js?v=10"></script>
+<script src="/config.js?v=165"></script>
+<script src="/base.js?v=11"></script>
 <script src="/gift/card.js?v=10"></script>
-<script src="/gift/gift.js?v=11"></script>
+<script src="/gift/gift.js?v=12"></script>
 </body>
 </html>

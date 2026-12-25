@@ -15,7 +15,7 @@ window.SITE = {
   // Адрес обработчика заявок (Cloudflare Worker), один на все формы, включая подарок.
   // Как его получить: 00_inbox/2026-12-22-site-v5-worker/README.md.
   // Пока пусто, форма открывает Telegram с готовым текстом заявки.
-  formEndpoint: "",
+  formEndpoint: "https://heyai-leads.iryna-nechytailo-spc.workers.dev",
 
   // Google Analytics 4: идентификатор потока вида "G-XXXXXXXXXX"
   // (analytics.google.com → Администратор → Потоки данных → ваш сайт).

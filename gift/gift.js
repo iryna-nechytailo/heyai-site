@@ -173,7 +173,7 @@
     'Здравствуйте! Хочу подарить воркшоп.',
     `Номер открытки: ${state.number}`,
     `Меня зовут: ${state.name.trim()}`,
-    `Мой контакт: ${state.contact.trim()}`,
+    `Мой телефон: ${state.contact.trim()}`,
     `Получатель: ${state.to.trim()}`
   ].join('\n');
 

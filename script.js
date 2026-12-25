@@ -637,7 +637,7 @@
     }[topic]();
     const add = (label, name) => { const v = value(name); if (v) lines.push(`${label}: ${v}`); };
     add('Имя', 'name');
-    add('Контакт', 'contact');
+    add('Телефон', 'contact');
     if (topic === 'office') { add('Компания', 'company'); }
     if (topic === 'workshop') { add('Чем занимаюсь', 'occupation'); add('Опыт с ИИ', 'level'); }
     return lines.join('\n');
@@ -662,14 +662,6 @@
     if (sending) return;
     status.hidden = true;
     if (!H.validateForm(form)) return;
-    // Номер из одних цифр короче восьми знаков это почти всегда опечатка
-    const contact = $('#f-contact');
-    const typed = contact.value.trim();
-    if (contact.offsetParent && /^[+\d\s().-]+$/.test(typed) && typed.replace(/\D/g, '').length < 8) {
-      H.setError(contact, 'Проверьте номер: кажется, в нём не хватает цифр.');
-      contact.focus();
-      return;
-    }
     const lead = { topic, ...(topic === 'workshop' ? { meeting_date: selected.iso } : {}) };
     const text = chatText();
 
