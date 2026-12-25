@@ -223,8 +223,9 @@ window.HeyAI = (() => {
   const endpoint = (site.formEndpoint || '').trim();
   const chatUrl = (channel, message) => `${site[channel]}?text=${encodeURIComponent(message)}`;
 
+  /* onReply получает ответ сервера, если заявка принята. */
   /* Отправляет заявку. 'ok': сервер принял, 'refused': точно не принял, 'unknown': ответа нет, заявка могла и дойти */
-  async function sendLead(data) {
+  async function sendLead(data, onReply) {
     if (!endpoint) return 'refused';
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), 12000);
@@ -235,6 +236,7 @@ window.HeyAI = (() => {
         body: JSON.stringify(data),
         signal: abort.signal
       });
+      if (response.ok && onReply) onReply(await response.json().catch(() => ({})));
       return response.ok ? 'ok' : 'refused';
     } catch {
       return 'unknown';

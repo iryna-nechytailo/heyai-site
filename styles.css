@@ -335,6 +335,31 @@ h4 { font-size: var(--t-card); line-height: 1.2; letter-spacing: -0.02em; }
 @media (forced-colors: active) { .choice { border: 1px solid; } }
 .form__end { display: grid; gap: 12px; }
 
+/* Экран после отправки: три фигуры собираются вместе, ниже то, что мы получили, и вопрос о мессенджере */
+#signup-form.is-sent > :not(.sent) { display: none; }
+.sent { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.sent[hidden], .sent__ask[hidden] { display: none; }
+.sent__hero { padding: 20px; border-radius: var(--r-big); background: var(--lilac); color: var(--lilac-ink); }
+.sent__shapes { display: flex; gap: 6px; margin-bottom: 16px; }
+.sent__shapes svg { width: 44px; height: 44px; animation: sent-shape var(--d-enter) var(--spring) backwards; }
+.sent__shapes svg:nth-child(1) { fill: var(--blue); }
+.sent__shapes svg:nth-child(2) { fill: var(--orange); animation-delay: 90ms; }
+.sent__shapes svg:nth-child(3) { fill: var(--purple); animation-delay: 180ms; }
+@keyframes sent-shape { from { opacity: 0; transform: translateY(28px) scale(0.4) rotate(-40deg); } }
+.sent__title { font-size: clamp(1.75rem, 2.7vw, 2.375rem); line-height: 1.08; letter-spacing: -0.035em; overflow-wrap: anywhere; }
+.sent__title:focus { outline: none; }
+.sent__hero p { margin-top: 8px; font-size: 1rem; line-height: 1.45; }
+.sent__label { margin-bottom: 4px; color: var(--ink-soft); font-size: 1rem; }
+.sent__list > div { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 12px; padding-block: 3px; font-size: 1rem; line-height: 1.4; }
+.sent__list dt { color: var(--ink-soft); }
+.sent__list dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; white-space: pre-line; }
+.sent__ask { margin: 0; padding: 0; border: 0; }
+.signup .field.sent__ask > legend { margin-bottom: 12px; color: var(--ink); font-size: var(--t-card); font-weight: 500; letter-spacing: -0.02em; }
+.sent__ask .option > span { gap: 8px; }
+.sent__ask .option svg { width: 22px; height: 22px; flex: none; }
+.sent__ask .btn { margin-top: 12px; }
+.sent__again { justify-self: center; }
+
 /* ---------- Планшет ---------- */
 @media (max-width: 1080px) {
   .events__common { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); gap: 16px 32px; }
@@ -400,7 +425,7 @@ h4 { font-size: var(--t-card); line-height: 1.2; letter-spacing: -0.02em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .step.is-forward, .step.is-back { animation: none; }
+  .step.is-forward, .step.is-back, .sent__shapes svg { animation: none; }
   .choice:active, .steps__back:active { transform: none; }
   .circle svg { transition: none; }
   .giant { translate: none; opacity: calc(1 - var(--out, 0)); transition: none; }

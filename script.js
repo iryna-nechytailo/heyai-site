@@ -501,6 +501,7 @@
     const back = path.indexOf(name) < path.indexOf(step);
     step = name === 'details' && topic === 'workshop' && !selected ? 'date' : path.includes(name) ? name : 'topic';
     status.hidden = true;
+    if (sentLead) closeSent();
     drawSteps();
     saveDraft();
     const box = stepBoxes.get(step);
@@ -513,6 +514,7 @@
     if (form.getBoundingClientRect().top < 0) form.scrollIntoView({ block: 'start', behavior: smooth() });
   }
   /* Каждый шаг это запись в истории браузера, поэтому «назад» в браузере и на телефоне возвращает на прошлый шаг */
+  let sentLead = null; // Отправленная заявка и пропуск, с которым к ней можно дописать мессенджер
   let run = 0; // Номер заявки: после отправки прошлые шаги из истории браузера больше не открываем
   function goTo(name) {
     const trail = history.state?.signup === step && history.state.run === run ? history.state.trail : [];
@@ -639,11 +641,82 @@
     if (topic === 'workshop') data.date = selected.iso;
     return data;
   }
-  const DONE = {
-    workshop: (date) => `Заявка на\u00a0${date.replace(' ', '\u00a0')} у\u00a0нас. Мы напишем вам, чтобы подтвердить запись и договориться об оплате.`,
-    office: () => 'Заявка у нас. Мы напишем вам и договоримся о коротком разговоре.',
-    question: () => 'Сообщение у нас. Прочитаем и ответим вам.'
+  /* ---------- Экран после отправки ----------
+     Заявка к этому моменту уже у нас. Человек видит, что именно пришло, и может выбрать, где ему ответить.
+     Если он ничего не выберет, заявка всё равно остаётся в чате с пометкой «пока не выбрано». */
+  const sentBox = $('[data-sent]', form);
+  const sentAsk = $('[data-sent-ask]', sentBox);
+  const sentErr = $('[data-sent-err]', sentBox);
+  const chooseButton = $('[data-sent-choose]', sentBox);
+  const CHANNELS = {
+    telegram: { button: 'Жду ответа в\u00a0Telegram', done: 'Договорились, напишем вам в\u00a0Telegram.' },
+    whatsapp: { button: 'Жду ответа в\u00a0WhatsApp', done: 'Договорились, напишем вам в\u00a0WhatsApp.' },
+    call: { button: 'Жду звонка', done: 'Договорились, позвоним вам.' }
   };
+  const SENT = {
+    workshop: ['заявка у\u00a0нас!', 'Её получили Ирина и\u00a0Дмитрий. Мы свяжемся с\u00a0вами, подтвердим запись и\u00a0договоримся об\u00a0оплате.'],
+    office: ['заявка у\u00a0нас!', 'Её получили Ирина и\u00a0Дмитрий. Мы свяжемся с\u00a0вами и\u00a0договоримся о\u00a0коротком разговоре.'],
+    question: ['вопрос у\u00a0нас!', 'Его получили Ирина и\u00a0Дмитрий. Прочитаем и\u00a0ответим вам.']
+  };
+  const chosenChannel = () => $('input[name="reply"]:checked', sentBox).value;
+  const drawChoose = () => { $('[data-sent-choose-label]', chooseButton).textContent = CHANNELS[chosenChannel()].button; };
+  sentAsk.addEventListener('change', () => { sentErr.hidden = true; drawChoose(); });
+
+  function openSent(data, meeting, ticket) {
+    sentLead = { data, ticket };
+    const [title, lead] = SENT[data.topic];
+    // Длинное имя с фамилией в заголовок не помещается, берём первое слово. Полностью оно есть в списке ниже
+    const name = data.name && data.name.length > 16 ? data.name.split(' ')[0] : data.name;
+    $('[data-sent-title]', sentBox).textContent = name ? `${name}, ${title}` : title[0].toUpperCase() + title.slice(1);
+    $('[data-sent-lead]', sentBox).textContent = lead;
+    const rows = [
+      ['Встреча', meeting && `${meeting.label}, ${HOURS}`],
+      ['Тема', data.topic === 'office' && TOPIC_NAMES.office],
+      ['Имя', data.name], ['Телефон', data.contact], ['Компания', data.company], ['Занятие', data.occupation], ['Опыт с\u00a0ИИ', data.level], ['Вопрос', data.message]
+    ].filter(([, text]) => text);
+    $('[data-sent-list]', sentBox).replaceChildren(...rows.map(([label, text]) => {
+      const row = make('div');
+      row.append(make('dt', '', label), make('dd', '', text));
+      return row;
+    }));
+    $('input[value="telegram"]', sentBox).checked = true;
+    sentAsk.hidden = !ticket;
+    sentErr.hidden = true;
+    drawChoose();
+    form.classList.add('is-sent');
+    sentBox.hidden = false;
+    $('[data-sent-title]', sentBox).focus({ preventScroll: true });
+    form.scrollIntoView({ block: 'start', behavior: smooth() });
+  }
+  function closeSent() {
+    sentLead = null;
+    form.classList.remove('is-sent');
+    sentBox.hidden = true;
+  }
+  function backToForm() {
+    closeSent();
+    showStep('topic');
+  }
+  $('[data-sent-again]', sentBox).addEventListener('click', backToForm);
+  chooseButton.addEventListener('click', async () => {
+    if (!sentLead || chooseButton.disabled) return;
+    const current = sentLead;
+    const channel = chosenChannel();
+    chooseButton.disabled = true;
+    sentErr.hidden = true;
+    const result = await H.sendLead({ ...current.data, ticket: current.ticket, reply: channel });
+    chooseButton.disabled = false;
+    // Пока ждали ответа, человек мог уже начать новую заявку
+    if (sentLead !== current) return;
+    if (result !== 'ok') {
+      sentErr.textContent = 'Не получилось передать ваш выбор. Сама заявка у нас, мы свяжемся с вами по этому номеру. Можно попробовать ещё раз.';
+      sentErr.hidden = false;
+      return;
+    }
+    track('reply_channel', { channel });
+    backToForm();
+    H.showToast(CHANNELS[channel].done);
+  });
 
   /* После отправки форма пустая и снова на первом шаге, поэтому одну заявку дважды не отправить */
   function resetForm() {
@@ -664,7 +737,6 @@
     event.preventDefault();
     if (sending) return;
     status.hidden = true;
-    form.append(status);
     if (!H.validateForm(form)) return;
     const lead = { topic, ...(topic === 'workshop' ? { meeting_date: selected.iso } : {}) };
     const text = chatText();
@@ -679,18 +751,17 @@
     sending = true;
     submit.disabled = true;
     submitLabel.textContent = 'Отправляем';
-    const sentTopic = topic;
-    const sentDate = selected?.label;
-    const result = await H.sendLead(payload());
+    const data = payload();
+    const meeting = topic === 'workshop' ? selected : null;
+    let ticket;
+    const result = await H.sendLead({ ...data, ask: true }, (reply) => { ticket = reply.ticket; });
     sending = false;
     submit.disabled = false;
     drawSubmit();
     if (result === 'ok') {
       track('generate_lead', { method: 'form', ...lead });
       resetForm();
-      // Ответ стоит над первым шагом и пропадает, когда человек начинает новую заявку
-      form.prepend(status);
-      H.showStatus(status, DONE[sentTopic](sentDate), { kind: 'ok' });
+      openSent(data, meeting, ticket);
     } else {
       H.showStatus(status, result === 'refused'
         ? 'Не получилось отправить отсюда, к нам ничего не пришло. Всё, что вы написали, сохранилось. Отправьте этот же текст в чат:'

@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500&family=Onest:wght@400;500;600;700&display=swap">
 <!-- Число после ?v= увеличиваем при каждой правке, чтобы браузер не показывал старую версию -->
 <link rel="stylesheet" href="/base.css?v=16">
-<link rel="stylesheet" href="/styles.css?v=164">
+<link rel="stylesheet" href="/styles.css?v=165">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="home">
@@ -365,6 +365,29 @@
             <p class="form__note" data-submit-note></p>
           </div>
           </div>
+          <!-- Экран после отправки. Заполняет script.js, раздел «Экран после отправки» -->
+          <div class="sent" data-sent hidden>
+            <div class="sent__hero">
+              <div class="sent__shapes" aria-hidden="true"><svg><use href="#shape-life"/></svg><svg><use href="#shape-work"/></svg><svg><use href="#shape-business"/></svg></div>
+              <h3 class="sent__title" tabindex="-1" data-sent-title></h3>
+              <p data-sent-lead></p>
+            </div>
+            <div>
+              <p class="sent__label">Что мы получили</p>
+              <dl class="sent__list" data-sent-list></dl>
+            </div>
+            <fieldset class="field sent__ask" data-sent-ask>
+              <legend>Куда вам ответить?</legend>
+              <div class="options">
+                <label class="option"><input type="radio" name="reply" value="telegram" checked><span><svg aria-hidden="true"><use href="#icon-telegram"/></svg>Telegram</span></label>
+                <label class="option"><input type="radio" name="reply" value="whatsapp"><span><svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>WhatsApp</span></label>
+                <label class="option"><input type="radio" name="reply" value="call"><span>Звонок</span></label>
+              </div>
+              <button class="btn btn--big btn--main" type="button" data-sent-choose><span class="btn__run" aria-hidden="true"><i></i><i></i><i></i></span><span data-sent-choose-label></span></button>
+              <p class="field__err" role="alert" data-sent-err hidden></p>
+            </fieldset>
+            <button class="link link--strong sent__again" type="button" data-sent-again>Заполнить новую заявку</button>
+          </div>
           <div class="form__status" id="form-status" role="status" tabindex="-1" hidden></div>
         </form>
 
@@ -405,8 +428,8 @@
 <div class="toast" role="status" aria-live="polite" data-toast></div>
 
 <script src="/config.js?v=165"></script>
-<script src="/base.js?v=11"></script>
+<script src="/base.js?v=12"></script>
 <script src="/gift/card.js?v=10" defer></script>
-<script src="/script.js?v=166" defer></script>
+<script src="/script.js?v=167" defer></script>
 </body>
 </html>
