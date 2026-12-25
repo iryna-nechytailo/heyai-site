@@ -500,8 +500,7 @@
     const path = route();
     const back = path.indexOf(name) < path.indexOf(step);
     step = name === 'details' && topic === 'workshop' && !selected ? 'date' : path.includes(name) ? name : 'topic';
-    // Ответ «заявка у нас» остаётся на последнем шаге, если человек ушёл назад и вернулся
-    status.hidden = !(delivered && step === 'details');
+    status.hidden = true;
     drawSteps();
     saveDraft();
     const box = stepBoxes.get(step);
@@ -514,15 +513,16 @@
     if (form.getBoundingClientRect().top < 0) form.scrollIntoView({ block: 'start', behavior: smooth() });
   }
   /* Каждый шаг это запись в истории браузера, поэтому «назад» в браузере и на телефоне возвращает на прошлый шаг */
+  let run = 0; // Номер заявки: после отправки прошлые шаги из истории браузера больше не открываем
   function goTo(name) {
-    const trail = history.state?.signup === step ? history.state.trail : [];
+    const trail = history.state?.signup === step && history.state.run === run ? history.state.trail : [];
     if (trail.at(-1) === name) { history.back(); return; }
     const from = step;
-    history.replaceState({ signup: from, trail }, '');
+    history.replaceState({ signup: from, trail, run }, '');
     showStep(name);
-    if (step !== from) history.pushState({ signup: step, trail: [...trail, from] }, '');
+    if (step !== from) history.pushState({ signup: step, trail: [...trail, from], run }, '');
   }
-  window.addEventListener('popstate', (event) => { if (event.state?.signup && event.state.signup !== step) showStep(event.state.signup); });
+  window.addEventListener('popstate', (event) => { if (event.state?.signup && event.state.run === run && event.state.signup !== step) showStep(event.state.signup); });
   backButton.addEventListener('click', () => goTo(route()[route().indexOf(step) - 1]));
   $$('[data-pick-topic]', form).forEach((el) => el.addEventListener('click', () => {
     touched = true;
@@ -540,17 +540,7 @@
     const event = upcoming.find((item) => item.iso === iso);
     if (!event) return;
     selected = event;
-    rearm();
     showDate(event);
-    drawSubmit();
-  }
-  // После успешной отправки кнопка ждёт, пока человек что-нибудь изменит: одну заявку дважды не шлём
-  let delivered = false;
-  function rearm() {
-    if (!delivered) return;
-    delivered = false;
-    submit.disabled = false;
-    status.hidden = true;
     drawSubmit();
   }
   function drawSubmit() {
@@ -564,7 +554,6 @@
   }
   function setTopic(value) {
     topic = value;
-    rearm();
     // Без обработчика человек пишет нам из своего аккаунта, поэтому контакт для сообщения не спрашиваем
     $$('[data-for]', form).forEach((el) => {
       const fits = el.dataset.for.split(' ').includes(value);
@@ -592,7 +581,7 @@
     H.draft.save('signup', data);
   }
 
-  form.addEventListener('input', () => { rearm(); saveDraft(); });
+  form.addEventListener('input', saveDraft);
   H.watchForm(form);
 
   /* Кнопки по всей странице открывают форму на том шаге, до которого человек уже дошёл своим выбором:
@@ -651,16 +640,31 @@
     return data;
   }
   const DONE = {
-    workshop: 'Заявка у нас. Мы напишем вам, чтобы подтвердить запись и договориться об оплате.',
-    office: 'Заявка у нас. Мы напишем вам и договоримся о коротком разговоре.',
-    question: 'Сообщение у нас. Прочитаем и ответим вам.'
+    workshop: (date) => `Заявка на\u00a0${date.replace(' ', '\u00a0')} у\u00a0нас. Мы напишем вам, чтобы подтвердить запись и договориться об оплате.`,
+    office: () => 'Заявка у нас. Мы напишем вам и договоримся о коротком разговоре.',
+    question: () => 'Сообщение у нас. Прочитаем и ответим вам.'
   };
+
+  /* После отправки форма пустая и снова на первом шаге, поэтому одну заявку дважды не отправить */
+  function resetForm() {
+    form.reset();
+    $$('[aria-invalid]', form).forEach((el) => H.setError(el, ''));
+    Object.assign(messages, READY);
+    selected = null;
+    touched = false;
+    run += 1;
+    setTopic(next ? 'workshop' : 'question');
+    if (next) showDate(next);
+    showStep('topic', { focus: false });
+    history.replaceState({ signup: 'topic', trail: [], run }, '');
+  }
 
   let sending = false;
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (sending) return;
     status.hidden = true;
+    form.append(status);
     if (!H.validateForm(form)) return;
     const lead = { topic, ...(topic === 'workshop' ? { meeting_date: selected.iso } : {}) };
     const text = chatText();
@@ -676,19 +680,17 @@
     submit.disabled = true;
     submitLabel.textContent = 'Отправляем';
     const sentTopic = topic;
+    const sentDate = selected?.label;
     const result = await H.sendLead(payload());
     sending = false;
     submit.disabled = false;
     drawSubmit();
     if (result === 'ok') {
       track('generate_lead', { method: 'form', ...lead });
-      if (isChat(sentTopic)) messages[sentTopic] = READY[sentTopic];
-      if (isChat(topic)) message.value = messages[topic];
-      saveDraft();
-      delivered = true;
-      submit.disabled = true;
-      submitLabel.textContent = 'Отправлено';
-      H.showStatus(status, DONE[sentTopic], { kind: 'ok' });
+      resetForm();
+      // Ответ стоит над первым шагом и пропадает, когда человек начинает новую заявку
+      form.prepend(status);
+      H.showStatus(status, DONE[sentTopic](sentDate), { kind: 'ok' });
     } else {
       H.showStatus(status, result === 'refused'
         ? 'Не получилось отправить отсюда, к нам ничего не пришло. Всё, что вы написали, сохранилось. Отправьте этот же текст в чат:'
