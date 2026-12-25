@@ -653,10 +653,11 @@
     whatsapp: { button: 'Жду ответа в\u00a0WhatsApp', done: 'Договорились, напишем вам в\u00a0WhatsApp.' },
     call: { button: 'Жду звонка', done: 'Договорились, позвоним вам.' }
   };
+  // Заголовок и конец фразы «Мы свяжемся с вами по номеру телефона …»
   const SENT = {
-    workshop: ['заявка у\u00a0нас!', 'Её получили Ирина и\u00a0Дмитрий. Мы свяжемся с\u00a0вами, подтвердим запись и\u00a0договоримся об\u00a0оплате.'],
-    office: ['заявка у\u00a0нас!', 'Её получили Ирина и\u00a0Дмитрий. Мы свяжемся с\u00a0вами и\u00a0договоримся о\u00a0коротком разговоре.'],
-    question: ['вопрос у\u00a0нас!', 'Его получили Ирина и\u00a0Дмитрий. Прочитаем и\u00a0ответим вам.']
+    workshop: ['заявка у\u00a0нас!', ', чтобы подтвердить запись и\u00a0договориться об\u00a0оплате.'],
+    office: ['заявка у\u00a0нас!', ', чтобы договориться о\u00a0коротком разговоре.'],
+    question: ['вопрос у\u00a0нас!', ' и\u00a0ответим на\u00a0него.']
   };
   const chosenChannel = () => $('input[name="reply"]:checked', sentBox).value;
   const drawChoose = () => { $('[data-sent-choose-label]', chooseButton).textContent = CHANNELS[chosenChannel()].button; };
@@ -664,15 +665,15 @@
 
   function openSent(data, meeting, ticket) {
     sentLead = { data, ticket };
-    const [title, lead] = SENT[data.topic];
+    const [title, purpose] = SENT[data.topic];
     // Длинное имя с фамилией в заголовок не помещается, берём первое слово. Полностью оно есть в списке ниже
     const name = data.name && data.name.length > 16 ? data.name.split(' ')[0] : data.name;
     $('[data-sent-title]', sentBox).textContent = name ? `${name}, ${title}` : title[0].toUpperCase() + title.slice(1);
-    $('[data-sent-lead]', sentBox).textContent = lead;
+    $('[data-sent-lead]', sentBox).replaceChildren('Мы свяжемся с\u00a0вами по\u00a0номеру телефона ', make('b', 'nowrap', data.contact), purpose);
     const rows = [
       ['Встреча', meeting && `${meeting.label}, ${HOURS}`],
       ['Тема', data.topic === 'office' && TOPIC_NAMES.office],
-      ['Имя', data.name], ['Телефон', data.contact], ['Компания', data.company], ['Занятие', data.occupation], ['Опыт с\u00a0ИИ', data.level], ['Вопрос', data.message]
+      ['Имя', data.name], ['Компания', data.company], ['Занятие', data.occupation], ['Опыт с\u00a0ИИ', data.level], ['Вопрос', data.message]
     ].filter(([, text]) => text);
     $('[data-sent-list]', sentBox).replaceChildren(...rows.map(([label, text]) => {
       const row = make('div');
