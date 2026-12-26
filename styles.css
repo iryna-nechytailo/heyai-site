@@ -48,7 +48,7 @@ h4 { font-size: var(--t-card); line-height: 1.2; letter-spacing: -0.02em; }
 /* Главная: больше воздуха, заголовки по центру */
 .home { --section: clamp(72px, 8vw, 128px); }
 /* Соседние разделы на одном фоне делят один отступ, чтобы в кадре не оставалось пустого экрана */
-.home #reviews { padding-top: 0; }
+.home #reviews:not([hidden]) + #workshop { padding-top: 0; }
 .home :is(#workshop, #reviews, #hosts) h2 { font-size: min(clamp(2.5rem, 6.4vw, 6rem), 13vw); }
 /* Чёрный раздел открывается от самого верха экрана, под шапкой */
 .home .together { scroll-margin-top: calc(1px - var(--header-h)); }

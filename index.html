@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500&family=Onest:wght@400;500;600;700&display=swap">
 <!-- Число после ?v= увеличиваем при каждой правке, чтобы браузер не показывал старую версию -->
 <link rel="stylesheet" href="/base.css?v=16">
-<link rel="stylesheet" href="/styles.css?v=166">
+<link rel="stylesheet" href="/styles.css?v=167">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="home">
@@ -166,6 +166,21 @@
     </div>
   </section>
 
+  <!-- Отзывы. Карточки собирает script.js из списка reviews в config.js. На heyai.run блок скрыт, пока нет отзывов с согласием. -->
+  <section class="section reviews-section" id="reviews" aria-labelledby="reviews-title" hidden>
+    <div class="wrap reviews__head">
+      <h2 id="reviews-title">Что говорят участники</h2>
+    </div>
+    <div class="reviews-stage" data-reviews-stage role="group" aria-roledescription="карусель" aria-labelledby="reviews-title">
+      <ul class="reviews" data-reviews></ul>
+      <div class="reviews__nav" data-reviews-nav hidden>
+        <button class="reviews__btn" type="button" data-prev aria-label="Предыдущий отзыв"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="reviews__dots" data-dots></div>
+        <button class="reviews__btn" type="button" data-next aria-label="Следующий отзыв"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+  </section>
+
   <!-- Ближайшие даты. Кнопка на карточке выбирает дату в форме внизу этой же страницы -->
   <section class="section" id="workshop" aria-labelledby="workshop-title">
     <div class="wrap">
@@ -209,21 +224,6 @@
           <a class="btn btn--light" href="/gift/"><span class="btn__run" aria-hidden="true"><i></i><i></i><i></i></span>Собрать открытку</a>
           <canvas class="banner__card js-only" width="600" height="849" data-gift-card aria-hidden="true"></canvas>
         </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- Отзывы. Карточки собирает script.js из списка reviews в config.js. На heyai.run блок скрыт, пока нет отзывов с согласием. -->
-  <section class="section reviews-section" id="reviews" aria-labelledby="reviews-title" hidden>
-    <div class="wrap reviews__head">
-      <h2 id="reviews-title">Что говорят участники</h2>
-    </div>
-    <div class="reviews-stage" data-reviews-stage role="group" aria-roledescription="карусель" aria-labelledby="reviews-title">
-      <ul class="reviews" data-reviews></ul>
-      <div class="reviews__nav" data-reviews-nav hidden>
-        <button class="reviews__btn" type="button" data-prev aria-label="Предыдущий отзыв"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <div class="reviews__dots" data-dots></div>
-        <button class="reviews__btn" type="button" data-next aria-label="Следующий отзыв"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
     </div>
   </section>
