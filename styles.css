@@ -208,6 +208,7 @@ h4 { font-size: var(--t-card); line-height: 1.2; letter-spacing: -0.02em; }
 .review__person > div:last-child { min-width: 0; overflow-wrap: break-word; }
 .review__name { font-size: var(--t-card); font-weight: 600; letter-spacing: -0.02em; }
 .review__job { font-size: 1rem; }
+.review__job + .review__job { margin-top: 4px; }
 .review__face { display: grid; place-items: center; width: 60px; height: 60px; flex: none; }
 .review__face svg { grid-area: 1 / 1; width: 100%; height: 100%; fill: var(--fill); }
 .review__face span { grid-area: 1 / 1; color: var(--ink); font-size: 1.5rem; font-weight: 600; line-height: 1; }

@@ -198,7 +198,7 @@
     const person = make('div', 'review__person');
     const about = make('div');
     about.append(make('p', 'review__name', review.name));
-    if (filled(review.occupation)) about.append(jobLine(review.occupation, review.link));
+    if (filled(review.occupation)) about.append(...review.occupation.split('\n').map((line) => jobLine(line, review.link)));
     person.append(face(review.name, review.photo, i), about);
     card.append(quote, person);
     return card;
