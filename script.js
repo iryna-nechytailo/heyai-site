@@ -178,6 +178,19 @@
     text.split('**').forEach((part, i) => { if (part) el.append(i % 2 ? make('mark', '', part) : part); });
     return el;
   }
+  // Чем занимается человек. Название из link.text становится ссылкой на его сайт
+  function jobLine(job, link) {
+    const line = make('p', 'review__job', job);
+    const at = filled(link?.text) && /^https:\/\//.test(link.url) ? job.indexOf(link.text) : -1;
+    if (at < 0) return line;
+    const a = make('a', 'link link--inline', link.text);
+    a.href = link.url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.insertAdjacentHTML('beforeend', '<svg aria-hidden="true"><use href="#icon-out"/></svg>');
+    line.replaceChildren(job.slice(0, at), a, job.slice(at + link.text.length));
+    return line;
+  }
   function reviewCard(review, i, id) {
     const card = make('li', `review review--${shapeOf(i)}`);
     const quote = markedText(make('blockquote', 'review__text'), review.text.trim());
@@ -185,7 +198,7 @@
     const person = make('div', 'review__person');
     const about = make('div');
     about.append(make('p', 'review__name', review.name));
-    if (filled(review.occupation)) about.append(make('p', 'review__job', review.occupation));
+    if (filled(review.occupation)) about.append(jobLine(review.occupation, review.link));
     person.append(face(review.name, review.photo, i), about);
     card.append(quote, person);
     return card;
